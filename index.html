@@ -1,0 +1,1796 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chốt Lịch Ăn Lẩu · 26/12/2026 – 31/01/2027</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+              mono: [
+                "JetBrains Mono",
+                "ui-monospace",
+                "SFMono-Regular",
+                "monospace",
+              ],
+            },
+            colors: {
+              bg: "#FAFAFA",
+              surface: "#FFFFFF",
+              ink: "#18181B",
+              muted: "#71717A",
+              line: "#E4E4E7",
+              free: "#10B981",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #fafafa;
+        color: #18181b;
+        -webkit-font-smoothing: antialiased;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f4f4f5;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #d4d4d8;
+        border-radius: 2px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #a1a1aa;
+      }
+
+      @keyframes modalIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px) scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      .animate-modal {
+        animation: modalIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      @keyframes toastIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .animate-toast {
+        animation: toastIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .day-cell {
+        transition:
+          border-color 0.14s ease,
+          background-color 0.14s ease,
+          box-shadow 0.14s ease;
+      }
+      .day-cell:hover {
+        border-color: #18181b;
+        z-index: 10;
+        box-shadow: 0 2px 10px rgba(24, 24, 27, 0.06);
+      }
+      .day-cell:focus-visible {
+        outline: 2px solid #18181b;
+        outline-offset: -2px;
+        z-index: 10;
+      }
+
+      input[type="range"].rgb-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 4px;
+        border-radius: 2px;
+        background: #e4e4e7;
+        outline: none;
+      }
+      input[type="range"].rgb-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+        background: #18181b;
+        cursor: pointer;
+        border: 1px solid #ffffff;
+      }
+      input[type="range"].rgb-slider::-moz-range-thumb {
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+        background: #18181b;
+        cursor: pointer;
+        border: 1px solid #ffffff;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <!-- HEADER -->
+    <header class="bg-surface border-b border-line sticky top-0 z-30">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3"
+      >
+        <div class="flex items-center justify-between lg:justify-start gap-3.5">
+          <div class="flex items-center gap-2.5">
+            <div
+              class="w-8 h-8 bg-ink text-white flex items-center justify-center rounded-[3px] font-bold text-xs tracking-wider"
+            >
+              LẨU
+            </div>
+            <div>
+              <h1
+                class="text-sm sm:text-base font-semibold tracking-tight text-ink leading-tight"
+              >
+                Chốt Lịch Ăn Lẩu
+              </h1>
+              <p class="text-[11px] font-mono text-muted">
+                26/12/2026 – 31/01/2027
+              </p>
+            </div>
+          </div>
+          <div
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-bg border border-line rounded-[3px] text-[11px] font-medium text-muted"
+          >
+            <span
+              id="syncDot"
+              class="w-2 h-2 rounded-[1px] bg-amber-400"
+            ></span>
+            <span id="syncText">Đang kết nối...</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2 flex-1 sm:flex-initial">
+            <label
+              for="userNameInput"
+              class="text-xs font-medium text-muted whitespace-nowrap"
+              >Tên của bạn:</label
+            >
+            <input
+              id="userNameInput"
+              type="text"
+              maxlength="24"
+              autocomplete="nickname"
+              placeholder="Nhập tên (VD: Minh)..."
+              class="w-full sm:w-44 px-2.5 py-1.5 text-base sm:text-sm bg-bg border border-line rounded-[3px] focus:outline-none focus:border-ink focus:bg-white transition-colors"
+            />
+          </div>
+
+          <div class="relative" id="rgbPickerWrapper">
+            <div
+              class="flex items-center border border-line rounded-[3px] bg-bg overflow-hidden"
+            >
+              <label
+                class="relative w-8 h-8 cursor-pointer border-r border-line flex items-center justify-center shrink-0"
+                title="Chọn màu của bạn"
+              >
+                <input
+                  id="nativeColorInput"
+                  type="color"
+                  value="#2563EB"
+                  aria-label="Chọn màu"
+                  class="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
+                />
+                <span
+                  id="colorSwatchPreview"
+                  class="w-4 h-4 rounded-[2px] border border-black/15"
+                  style="background-color: #2563eb"
+                ></span>
+              </label>
+              <button
+                id="rgbToggleBtn"
+                type="button"
+                aria-expanded="false"
+                aria-controls="rgbPopover"
+                class="px-2.5 h-8 flex items-center gap-2 text-xs font-mono text-ink hover:bg-zinc-100 transition-colors"
+                title="Chỉnh thông số RGB chi tiết"
+              >
+                <span id="rgbCodeDisplay" class="hidden sm:inline">rgb(37, 99, 235)</span>
+                <svg
+                  class="w-3.5 h-3.5 text-muted"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            <div
+              id="rgbPopover"
+              class="hidden absolute right-0 mt-1.5 w-64 bg-surface border border-line rounded-[4px] shadow-lg p-3.5 z-40 space-y-3 animate-modal"
+            >
+              <div
+                class="flex items-center justify-between pb-2 border-b border-line"
+              >
+                <span class="text-xs font-semibold text-ink">Bảng màu RGB</span>
+                <span
+                  id="hexCodeDisplay"
+                  class="text-[11px] font-mono text-muted uppercase"
+                  >#2563EB</span
+                >
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <label
+                    for="sliderR"
+                    class="font-mono font-semibold text-red-600"
+                    >R</label
+                  >
+                  <input
+                    id="numR"
+                    type="number"
+                    min="0"
+                    max="255"
+                    value="37"
+                    aria-label="Kênh R"
+                    class="w-14 px-1.5 py-0.5 text-right font-mono text-xs bg-bg border border-line rounded-[2px] focus:outline-none focus:border-ink"
+                  />
+                </div>
+                <input
+                  id="sliderR"
+                  type="range"
+                  min="0"
+                  max="255"
+                  value="37"
+                  class="rgb-slider w-full"
+                />
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <label
+                    for="sliderG"
+                    class="font-mono font-semibold text-emerald-600"
+                    >G</label
+                  >
+                  <input
+                    id="numG"
+                    type="number"
+                    min="0"
+                    max="255"
+                    value="99"
+                    aria-label="Kênh G"
+                    class="w-14 px-1.5 py-0.5 text-right font-mono text-xs bg-bg border border-line rounded-[2px] focus:outline-none focus:border-ink"
+                  />
+                </div>
+                <input
+                  id="sliderG"
+                  type="range"
+                  min="0"
+                  max="255"
+                  value="99"
+                  class="rgb-slider w-full"
+                />
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <label
+                    for="sliderB"
+                    class="font-mono font-semibold text-blue-600"
+                    >B</label
+                  >
+                  <input
+                    id="numB"
+                    type="number"
+                    min="0"
+                    max="255"
+                    value="235"
+                    aria-label="Kênh B"
+                    class="w-14 px-1.5 py-0.5 text-right font-mono text-xs bg-bg border border-line rounded-[2px] focus:outline-none focus:border-ink"
+                  />
+                </div>
+                <input
+                  id="sliderB"
+                  type="range"
+                  min="0"
+                  max="255"
+                  value="235"
+                  class="rgb-slider w-full"
+                />
+              </div>
+              <div class="pt-1 flex items-center justify-between gap-2">
+                <div
+                  id="popoverColorBar"
+                  class="h-6 flex-1 rounded-[2px] border border-black/10 flex items-center justify-center text-[11px] font-medium"
+                  style="background-color: #2563eb"
+                >
+                  Tên của bạn
+                </div>
+                <button
+                  id="closeRgbPopoverBtn"
+                  type="button"
+                  class="px-2.5 py-1 text-xs font-medium bg-ink text-white rounded-[2px] hover:bg-zinc-800 transition-colors"
+                >
+                  Xong
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-5">
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Best days -->
+        <div
+          class="lg:col-span-8 bg-surface border border-line rounded-[4px] p-4 flex flex-col"
+        >
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-line"
+          >
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 bg-free rounded-[2px]"></span>
+              <h2 class="text-sm font-semibold text-ink tracking-tight">
+                Ngày chốt kèo đẹp nhất (0 người bận)
+              </h2>
+              <span
+                id="freeCountBadge"
+                class="text-[11px] font-mono font-medium px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-[2px]"
+                >0 ngày</span
+              >
+            </div>
+            <div
+              class="inline-flex border border-line rounded-[3px] bg-bg p-0.5 self-start sm:self-auto"
+              role="group"
+              aria-label="Lọc ngày"
+            >
+              <button
+                data-filter="all"
+                aria-pressed="true"
+                class="free-filter-btn px-2.5 py-1 text-xs font-medium rounded-[2px] bg-ink text-white transition-colors"
+              >
+                Tất cả ngày trống
+              </button>
+              <button
+                data-filter="weekend"
+                aria-pressed="false"
+                class="free-filter-btn px-2.5 py-1 text-xs font-medium rounded-[2px] text-muted hover:text-ink transition-colors"
+              >
+                Chỉ cuối tuần (T6–CN)
+              </button>
+            </div>
+          </div>
+          <div
+            id="freeDaysList"
+            class="pt-3 flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"
+          ></div>
+        </div>
+
+        <!-- Participants -->
+        <div
+          class="lg:col-span-4 bg-surface border border-line rounded-[4px] p-4 flex flex-col"
+        >
+          <div
+            class="flex items-center justify-between pb-3 border-b border-line"
+          >
+            <h2 class="text-sm font-semibold text-ink tracking-tight">
+              Thành viên tham gia
+            </h2>
+            <span id="participantCount" class="text-xs font-mono text-muted"
+              >0 người</span
+            >
+          </div>
+          <div
+            id="participantsList"
+            class="pt-3 flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"
+          ></div>
+          <div class="mt-auto pt-3">
+            <div class="pt-3 border-t border-line space-y-2.5">
+              <label
+                class="flex items-start gap-2.5 p-2.5 rounded-[3px] border border-line bg-bg cursor-pointer hover:border-ink transition-colors"
+              >
+                <input
+                  id="joinCheckbox"
+                  type="checkbox"
+                  class="mt-0.5 w-4 h-4 accent-emerald-600 shrink-0 cursor-pointer disabled:cursor-not-allowed"
+                />
+                <span class="text-xs leading-snug">
+                  <span class="font-semibold text-ink">Tôi tham gia</span>
+                  <span class="block text-muted mt-0.5">Không bận ngày nào thì chỉ cần tích ô này. Có ngày bận thì bấm vào lịch để đánh dấu.</span>
+                </span>
+              </label>
+              <p id="doneSummary" class="text-[11px] text-muted"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Legend -->
+      <section
+        class="flex flex-wrap items-center justify-between gap-3 text-xs text-muted"
+      >
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-[2px] bg-free"></span
+            ><span>Trống hoàn toàn</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span
+              class="w-2.5 h-2.5 rounded-[2px] bg-zinc-100 border border-line"
+            ></span
+            ><span>Cuối tuần (T6–CN)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-[2px] bg-ink"></span
+            ><span>Hôm nay</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span
+              class="w-2.5 h-2.5 rounded-[2px] bg-zinc-200 opacity-60"
+            ></span
+            ><span>Đã qua</span>
+          </div>
+        </div>
+        <span class="text-[11px]"
+          >Chỉ cần đánh dấu ngày <strong class="text-ink">BẬN</strong>, ngày
+          không đánh dấu được tính là rảnh.</span
+        >
+      </section>
+
+      <section id="calendarContainer" class="space-y-6"></section>
+    </main>
+
+    <footer class="border-t border-line bg-surface mt-8">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted"
+      >
+        <span id="footerText">Chốt Lịch Ăn Lẩu</span>
+        <span class="font-mono">26/12/2026 – 31/01/2027</span>
+      </div>
+    </footer>
+
+    <!-- DAY MODAL -->
+    <div
+      id="dayModalBackdrop"
+      class="fixed inset-0 bg-zinc-900/40 backdrop-blur-[1px] z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalDateTitle"
+        class="bg-surface border border-line rounded-t-xl sm:rounded-[4px] shadow-xl w-full sm:max-w-md overflow-hidden animate-modal flex flex-col max-h-[88vh]"
+      >
+        <div
+          class="px-5 py-3.5 border-b border-line flex items-center justify-between bg-bg shrink-0"
+        >
+          <div>
+            <p
+              id="modalDayOfWeek"
+              class="text-[11px] font-semibold text-muted uppercase tracking-wider"
+            ></p>
+            <h3
+              id="modalDateTitle"
+              class="text-base font-semibold text-ink mt-0.5 font-mono"
+            ></h3>
+          </div>
+          <button
+            id="closeModalBtn"
+            type="button"
+            class="p-1.5 text-muted hover:text-ink hover:bg-zinc-200/60 rounded-[3px] transition-colors"
+            aria-label="Đóng"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-5 space-y-5 overflow-y-auto flex-1">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h4
+                class="text-xs font-semibold uppercase tracking-wider text-muted"
+              >
+                Danh sách người bận
+              </h4>
+              <span
+                id="modalBusyCount"
+                class="text-xs font-mono text-muted"
+              ></span>
+            </div>
+            <div id="modalBusyList" class="space-y-2"></div>
+          </div>
+
+          <div class="pt-4 border-t border-line">
+            <h4
+              class="text-xs font-semibold uppercase tracking-wider text-muted mb-3"
+            >
+              Trạng thái của bạn
+            </h4>
+
+            <div
+              id="pastNote"
+              class="hidden mb-3 p-3 bg-zinc-50 border border-line rounded-[3px] text-xs text-muted"
+            >
+              Ngày này đã qua, không cần đánh dấu nữa.
+            </div>
+            <div
+              id="noNameWarning"
+              class="hidden mb-3 p-3 bg-amber-50 border border-amber-200 rounded-[3px] text-xs text-amber-800"
+            >
+              Vui lòng nhập <strong>Tên của bạn</strong> ở thanh trên cùng trước
+              khi đánh dấu ngày bận.
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label
+                  for="reasonInput"
+                  class="block text-xs font-medium text-ink mb-1"
+                  >Lý do bận
+                  <span class="text-muted font-normal"
+                    >(không bắt buộc)</span
+                  ></label
+                >
+                <input
+                  id="reasonInput"
+                  type="text"
+                  maxlength="80"
+                  placeholder="VD: Tăng ca, về quê, có lịch hẹn khác..."
+                  class="w-full px-3 py-2 text-base sm:text-sm bg-bg border border-line rounded-[3px] focus:outline-none focus:border-ink focus:bg-white transition-colors disabled:opacity-50"
+                />
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button
+                  id="saveBusyBtn"
+                  type="button"
+                  class="flex-1 px-3.5 py-2.5 sm:py-2 bg-ink text-white text-sm font-medium rounded-[3px] hover:bg-zinc-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  Đánh dấu bận ngày này
+                </button>
+                <button
+                  id="removeBusyBtn"
+                  type="button"
+                  class="hidden px-3.5 py-2.5 sm:py-2 bg-white text-red-600 border border-red-200 text-sm font-medium rounded-[3px] hover:bg-red-50 transition-colors disabled:opacity-40"
+                >
+                  Hủy lịch bận
+                </button>
+              </div>
+              <p class="text-[11px] text-muted">
+                Lịch của bạn gắn với trình duyệt này. Muốn sửa thì mở lại bằng
+                đúng máy và trình duyệt đã dùng.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="toastContainer"
+      class="fixed bottom-4 left-4 right-4 sm:left-auto z-[60] flex flex-col items-center sm:items-end gap-2 pointer-events-none"
+      aria-live="polite"
+    ></div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+      import {
+        getAuth,
+        signInAnonymously,
+        onAuthStateChanged,
+      } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+      import {
+        getFirestore,
+        collection,
+        doc,
+        setDoc,
+        deleteDoc,
+        onSnapshot,
+        serverTimestamp,
+      } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+      // =========================================================================
+      // [CẤU HÌNH] Dán firebaseConfig từ Firebase Console vào đây.
+      // Giữ nguyên "PASTE_YOUR_API_KEY" thì web chạy chế độ Demo (chỉ lưu trên máy).
+      // Cần bật: Firestore Database + Authentication > Sign-in method > Anonymous.
+      // =========================================================================
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyCd-WXQZL6HZb4-_9ObkHsbK1mG-MJiAXE",
+        authDomain: "hotpot-f2666.firebaseapp.com",
+        projectId: "hotpot-f2666",
+        storageBucket: "hotpot-f2666.firebasestorage.app",
+        messagingSenderId: "959674002317",
+        appId: "1:959674002317:web:beb46bbfef89064579ebc4",
+        measurementId: "G-ZXXB7J0MB9",
+      };
+      const EVENT_ID = "lau-2026-12"; // Đổi nếu muốn mở kèo mới trên cùng project
+      const RANGE_START = "2026-12-26";
+      const RANGE_END = "2027-01-31";
+
+      // =========================================================================
+      // CONSTANTS & DATE UTILS
+      // =========================================================================
+      const DAY_HEADERS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+      const FULL_DAYS_VN = [
+        "Chủ Nhật",
+        "Thứ 2",
+        "Thứ 3",
+        "Thứ 4",
+        "Thứ 5",
+        "Thứ 6",
+        "Thứ 7",
+      ];
+      const LS_PROFILE = "hotpot_profile_v4";
+      const LS_DEMO_UID = "hotpot_demo_uid_v4";
+      const LS_DEMO_DATA = "hotpot_demo_data_v4";
+      const DEFAULT_COLOR = "#2563EB";
+      const UNKNOWN_COLOR = "#71717A";
+
+      const pad = (n) => String(n).padStart(2, "0");
+      const keyOf = (dt) =>
+        `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+      const parseKey = (k) => {
+        const [y, m, d] = k.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      };
+      const getTodayKey = () => keyOf(new Date());
+      const isWeekend = (dt) => {
+        const w = dt.getDay();
+        return w === 0 || w === 5 || w === 6;
+      };
+      const dowShort = (dt) => DAY_HEADERS[(dt.getDay() + 6) % 7];
+      const ddmm = (dt) => `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}`;
+
+      function buildActiveDates() {
+        const list = [];
+        const end = parseKey(RANGE_END);
+        for (
+          let dt = parseKey(RANGE_START);
+          dt <= end;
+          dt = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + 1)
+        ) {
+          list.push({ key: keyOf(dt), dateObj: dt });
+        }
+        return list;
+      }
+      const ACTIVE_DATES = buildActiveDates();
+      const ACTIVE_SET = new Set(ACTIVE_DATES.map((d) => d.key));
+
+      // =========================================================================
+      // COLOR UTILS
+      // =========================================================================
+      const isHex = (s) => typeof s === "string" && /^#[0-9A-Fa-f]{6}$/.test(s);
+      function hexToRgb(hex) {
+        const h = isHex(hex) ? hex : DEFAULT_COLOR;
+        const n = parseInt(h.slice(1), 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+      function rgbToHex(r, g, b) {
+        const c = (v) =>
+          Math.max(0, Math.min(255, Math.round(Number(v) || 0)))
+            .toString(16)
+            .padStart(2, "0");
+        return `#${c(r)}${c(g)}${c(b)}`.toUpperCase();
+      }
+      function textColorFor(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62
+          ? "#18181B"
+          : "#FFFFFF";
+      }
+
+      // =========================================================================
+      // STATE
+      // =========================================================================
+      const state = {
+        uid: null,
+        profile: { name: "", color: DEFAULT_COLOR, done: false },
+        users: new Map(), // uid -> { name, color, done }
+        busy: [], // { id, date, uid, reason, updatedAt }
+        freeFilter: "all",
+        selectedDate: null,
+        todayKey: getTodayKey(),
+      };
+      const store = { mode: "demo", db: null };
+      let demo = { users: {}, busy: {} };
+      let profileAdopted = false;
+      let lastSavedSig = "";
+      let profileTimer = null;
+      let actionInFlight = false;
+      let lastFocus = null;
+
+      const isPast = (key) => key < state.todayKey;
+
+      // =========================================================================
+      // DOM
+      // =========================================================================
+      const $ = (id) => document.getElementById(id);
+      const syncDot = $("syncDot"),
+        syncText = $("syncText"),
+        footerText = $("footerText");
+      const userNameInput = $("userNameInput");
+      const rgbPickerWrapper = $("rgbPickerWrapper"),
+        nativeColorInput = $("nativeColorInput");
+      const colorSwatchPreview = $("colorSwatchPreview"),
+        rgbToggleBtn = $("rgbToggleBtn");
+      const rgbCodeDisplay = $("rgbCodeDisplay"),
+        rgbPopover = $("rgbPopover");
+      const hexCodeDisplay = $("hexCodeDisplay"),
+        popoverColorBar = $("popoverColorBar");
+      const closeRgbPopoverBtn = $("closeRgbPopoverBtn");
+      const sliders = [$("sliderR"), $("sliderG"), $("sliderB")];
+      const nums = [$("numR"), $("numG"), $("numB")];
+      const freeCountBadge = $("freeCountBadge"),
+        freeDaysList = $("freeDaysList");
+      const freeFilterBtns = document.querySelectorAll(".free-filter-btn");
+      const participantsList = $("participantsList"),
+        participantCount = $("participantCount");
+      const doneSummary = $("doneSummary"),
+        joinCheckbox = $("joinCheckbox");
+      const calendarContainer = $("calendarContainer");
+      const dayModalBackdrop = $("dayModalBackdrop"),
+        closeModalBtn = $("closeModalBtn");
+      const modalDayOfWeek = $("modalDayOfWeek"),
+        modalDateTitle = $("modalDateTitle");
+      const modalBusyCount = $("modalBusyCount"),
+        modalBusyList = $("modalBusyList");
+      const pastNote = $("pastNote"),
+        noNameWarning = $("noNameWarning");
+      const reasonInput = $("reasonInput"),
+        saveBusyBtn = $("saveBusyBtn"),
+        removeBusyBtn = $("removeBusyBtn");
+      const toastContainer = $("toastContainer");
+
+      function el(tag, className, text) {
+        const e = document.createElement(tag);
+        if (className) e.className = className;
+        if (text != null) e.textContent = text;
+        return e;
+      }
+
+      let lastToastMsg = "",
+        lastToastAt = 0;
+      function showToast(message, type = "info") {
+        const now = Date.now();
+        if (message === lastToastMsg && now - lastToastAt < 3000) return;
+        lastToastMsg = message;
+        lastToastAt = now;
+        const border =
+          type === "error"
+            ? "border-red-300 text-red-700"
+            : type === "success"
+              ? "border-emerald-300 text-emerald-800"
+              : "border-line text-ink";
+        const dot =
+          type === "error"
+            ? "bg-red-500"
+            : type === "success"
+              ? "bg-free"
+              : "bg-ink";
+        const toast = el(
+          "div",
+          `pointer-events-auto animate-toast bg-white border ${border} rounded-[3px] shadow-md px-3.5 py-2 text-xs font-medium flex items-center gap-2 max-w-xs`,
+        );
+        toast.append(
+          el("span", `w-2 h-2 rounded-[1px] shrink-0 ${dot}`),
+          el("span", "", message),
+        );
+        toastContainer.appendChild(toast);
+        setTimeout(
+          () => {
+            toast.style.transition = "opacity 0.2s ease";
+            toast.style.opacity = "0";
+            setTimeout(() => toast.remove(), 200);
+          },
+          type === "error" ? 4500 : 2500,
+        );
+      }
+
+      function setSyncStatus(mode, label) {
+        syncText.textContent = label;
+        syncDot.className =
+          "w-2 h-2 rounded-[1px] " +
+          (mode === "live"
+            ? "bg-free"
+            : mode === "demo"
+              ? "bg-amber-500"
+              : mode === "wait"
+                ? "bg-amber-400"
+                : "bg-red-500");
+        footerText.textContent =
+          mode === "demo"
+            ? "Chốt Lịch Ăn Lẩu · Chế độ Demo: dữ liệu chỉ lưu trên máy này"
+            : "Chốt Lịch Ăn Lẩu · Đồng bộ trực tiếp qua Firestore";
+      }
+
+      function friendlyError(err) {
+        const code = (err && err.code) || "";
+        if (code === "permission-denied")
+          return "Bị chặn quyền: kiểm tra lại Firestore Rules.";
+        if (
+          code === "auth/operation-not-allowed" ||
+          code === "auth/admin-restricted-operation"
+        )
+          return "Chưa bật đăng nhập Anonymous trong Firebase Authentication.";
+        if (code === "auth/unauthorized-domain")
+          return "Tên miền này chưa được thêm vào Authorized domains của Firebase.";
+        if (code === "unavailable" || code === "auth/network-request-failed")
+          return "Mất kết nối mạng.";
+        return "Có lỗi xảy ra. Vui lòng thử lại.";
+      }
+
+      // =========================================================================
+      // PROFILE (local cache + remote)
+      // =========================================================================
+      function loadLocalProfile() {
+        try {
+          const p = JSON.parse(localStorage.getItem(LS_PROFILE) || "null");
+          if (p) {
+            if (typeof p.name === "string")
+              state.profile.name = p.name.slice(0, 24);
+            if (isHex(p.color)) state.profile.color = p.color.toUpperCase();
+            state.profile.done = !!p.done;
+          }
+        } catch (e) {}
+      }
+      function saveLocalProfile() {
+        try {
+          localStorage.setItem(LS_PROFILE, JSON.stringify(state.profile));
+        } catch (e) {}
+      }
+      function profilePayload() {
+        return {
+          name: state.profile.name.trim().slice(0, 24),
+          color: state.profile.color,
+          done: !!state.profile.done,
+        };
+      }
+
+      function scheduleProfileSave() {
+        clearTimeout(profileTimer);
+        profileTimer = setTimeout(saveProfileNow, 800);
+      }
+
+      async function saveProfileNow() {
+        clearTimeout(profileTimer);
+        const data = profilePayload();
+        if (!data.name || !state.uid) return false;
+        const sig = JSON.stringify(data);
+        if (sig === lastSavedSig) return true;
+        try {
+          if (store.mode === "demo") {
+            demo.users[state.uid] = { ...data, updatedAt: Date.now() };
+            persistDemo();
+            applyDemo();
+          } else {
+            await setDoc(
+              doc(store.db, "events", EVENT_ID, "users", state.uid),
+              { ...data, updatedAt: serverTimestamp() },
+            );
+          }
+          lastSavedSig = sig;
+          return true;
+        } catch (err) {
+          console.error("Lỗi lưu hồ sơ:", err);
+          showToast("Không lưu được tên/màu. " + friendlyError(err), "error");
+          return false;
+        }
+      }
+
+      // On first data load: the copy on the server wins over the local cache.
+      function adoptServerProfile() {
+        if (profileAdopted || !state.uid) return;
+        profileAdopted = true;
+        const me = state.users.get(state.uid);
+        if (me && me.name) {
+          state.profile = {
+            name: String(me.name).slice(0, 24),
+            color: isHex(me.color) ? me.color.toUpperCase() : DEFAULT_COLOR,
+            done: !!me.done,
+          };
+          lastSavedSig = JSON.stringify(profilePayload());
+          saveLocalProfile();
+          if (document.activeElement !== userNameInput)
+            userNameInput.value = state.profile.name;
+          syncColorUI(state.profile.color);
+        } else if (state.profile.name.trim()) {
+          saveProfileNow();
+        }
+      }
+
+      // =========================================================================
+      // COLOR PICKER
+      // =========================================================================
+      function syncColorUI(hex) {
+        state.profile.color = (isHex(hex) ? hex : DEFAULT_COLOR).toUpperCase();
+        const c = state.profile.color;
+        const { r, g, b } = hexToRgb(c);
+        nativeColorInput.value = c.toLowerCase();
+        colorSwatchPreview.style.backgroundColor = c;
+        popoverColorBar.style.backgroundColor = c;
+        popoverColorBar.style.color = textColorFor(c);
+        popoverColorBar.textContent =
+          state.profile.name.trim() || "Tên của bạn";
+        rgbCodeDisplay.textContent = `rgb(${r}, ${g}, ${b})`;
+        hexCodeDisplay.textContent = c;
+        [r, g, b].forEach((v, i) => {
+          sliders[i].value = v;
+          if (document.activeElement !== nums[i]) nums[i].value = v; // don't fight the user while typing
+        });
+      }
+
+      function onColorChanged(hex) {
+        syncColorUI(hex);
+        saveLocalProfile();
+        scheduleProfileSave();
+      }
+
+      // =========================================================================
+      // DATA LAYER: DEMO
+      // =========================================================================
+      function getDemoUid() {
+        try {
+          let id = localStorage.getItem(LS_DEMO_UID);
+          if (!id) {
+            id = "demo_" + Math.random().toString(36).slice(2, 12);
+            localStorage.setItem(LS_DEMO_UID, id);
+          }
+          return id;
+        } catch (e) {
+          return "demo_" + Math.random().toString(36).slice(2, 12);
+        }
+      }
+      function loadDemo() {
+        try {
+          const d = JSON.parse(localStorage.getItem(LS_DEMO_DATA) || "null");
+          if (d && typeof d === "object")
+            demo = { users: d.users || {}, busy: d.busy || {} };
+        } catch (e) {}
+      }
+      function persistDemo() {
+        try {
+          localStorage.setItem(LS_DEMO_DATA, JSON.stringify(demo));
+        } catch (e) {}
+      }
+      function applyDemo() {
+        state.users = new Map(Object.entries(demo.users));
+        state.busy = Object.entries(demo.busy).map(([id, v]) => ({ id, ...v }));
+        renderAll();
+      }
+
+      // =========================================================================
+      // DATA LAYER: COMMON ACTIONS
+      // =========================================================================
+      const busyDocId = (date) => `${date}_${state.uid}`;
+
+      async function setBusy(date, reason) {
+        if (
+          actionInFlight ||
+          !state.uid ||
+          isPast(date) ||
+          !ACTIVE_SET.has(date)
+        )
+          return;
+        if (!state.profile.name.trim()) {
+          showToast("Vui lòng nhập tên của bạn trước.", "error");
+          userNameInput.focus();
+          return;
+        }
+        actionInFlight = true;
+        setModalBusyState(true);
+        try {
+          if (!state.profile.done) {
+            state.profile.done = true;
+            saveLocalProfile();
+          }
+          if (!(await saveProfileNow())) return;
+          const data = {
+            date,
+            uid: state.uid,
+            reason: String(reason || "")
+              .trim()
+              .slice(0, 80),
+          };
+          if (store.mode === "demo") {
+            demo.busy[busyDocId(date)] = { ...data, updatedAt: Date.now() };
+            persistDemo();
+            applyDemo();
+          } else {
+            await setDoc(
+              doc(store.db, "events", EVENT_ID, "busy", busyDocId(date)),
+              { ...data, updatedAt: serverTimestamp() },
+            );
+          }
+          showToast("Đã lưu lịch bận.", "success");
+        } catch (err) {
+          console.error("Lỗi lưu ngày bận:", err);
+          showToast("Không lưu được. " + friendlyError(err), "error");
+        } finally {
+          actionInFlight = false;
+          setModalBusyState(false);
+        }
+      }
+
+      async function removeBusy(date) {
+        if (actionInFlight || !state.uid) return;
+        actionInFlight = true;
+        setModalBusyState(true);
+        try {
+          if (store.mode === "demo") {
+            delete demo.busy[busyDocId(date)];
+            persistDemo();
+            applyDemo();
+          } else {
+            await deleteDoc(
+              doc(store.db, "events", EVENT_ID, "busy", busyDocId(date)),
+            );
+          }
+          if (state.selectedDate === date) reasonInput.value = "";
+          showToast("Đã hủy lịch bận.", "info");
+        } catch (err) {
+          console.error("Lỗi xóa ngày bận:", err);
+          showToast("Không xóa được. " + friendlyError(err), "error");
+        } finally {
+          actionInFlight = false;
+          setModalBusyState(false);
+        }
+      }
+
+      // =========================================================================
+      // DERIVED DATA
+      // =========================================================================
+      const toMillis = (v) =>
+        v && typeof v.toMillis === "function"
+          ? v.toMillis()
+          : typeof v === "number"
+            ? v
+            : Number.MAX_SAFE_INTEGER;
+
+      function userInfo(uid) {
+        const u = state.users.get(uid);
+        return {
+          name: u && u.name ? String(u.name) : "(chưa đặt tên)",
+          color: u && isHex(u.color) ? u.color : UNKNOWN_COLOR,
+          done: !!(u && u.done),
+        };
+      }
+
+      function buildByDateMap() {
+        const map = new Map();
+        for (const rec of state.busy) {
+          if (!ACTIVE_SET.has(rec.date)) continue;
+          if (!map.has(rec.date)) map.set(rec.date, []);
+          map.get(rec.date).push(rec);
+        }
+        for (const list of map.values())
+          list.sort((a, b) => toMillis(a.updatedAt) - toMillis(b.updatedAt));
+        return map;
+      }
+
+      // =========================================================================
+      // RENDER: SUMMARY
+      // =========================================================================
+      function dayChip(d, busyList) {
+        const wk = isWeekend(d.dateObj);
+        const btn = el(
+          "button",
+          `px-2 py-1 text-xs font-mono font-medium rounded-[3px] border transition-colors flex items-center gap-1.5 ${
+            wk
+              ? "bg-emerald-50 border-emerald-300 text-emerald-900 hover:border-emerald-600"
+              : "bg-bg border-line text-ink hover:border-ink"
+          }`,
+        );
+        btn.type = "button";
+        btn.append(
+          el(
+            "span",
+            `text-[10px] font-sans font-semibold uppercase ${wk ? "text-emerald-700" : "text-muted"}`,
+            dowShort(d.dateObj),
+          ),
+          el("span", "", ddmm(d.dateObj)),
+        );
+        if (busyList.length) {
+          btn.append(
+            el("span", "text-[10px] text-muted", `· ${busyList.length} bận`),
+          );
+          btn.title =
+            "Bận: " + busyList.map((r) => userInfo(r.uid).name).join(", ");
+        }
+        btn.addEventListener("click", () => openDayModal(d.key));
+        return btn;
+      }
+
+      let lastFreeSig = "";
+      function renderSummary(byDate) {
+        renderFreeDays(byDate);
+        renderParticipants();
+      }
+
+      // Only rebuild clickable lists when what they show actually changed,
+      // otherwise a click landing during a re-render gets swallowed.
+      function renderFreeDays(byDate) {
+        const upcoming = ACTIVE_DATES.filter(
+          (d) =>
+            !isPast(d.key) &&
+            (state.freeFilter !== "weekend" || isWeekend(d.dateObj)),
+        );
+        const countOf = (d) => (byDate.get(d.key) || []).length;
+        const free = upcoming.filter((d) => countOf(d) === 0);
+
+        const sig = JSON.stringify([
+          state.todayKey,
+          state.freeFilter,
+          upcoming.map((d) =>
+            (byDate.get(d.key) || []).map((r) => userInfo(r.uid).name),
+          ),
+        ]);
+        if (sig === lastFreeSig) return;
+        lastFreeSig = sig;
+
+        freeCountBadge.textContent = `${free.length} ngày`;
+        freeDaysList.replaceChildren();
+
+        if (free.length) {
+          free.forEach((d) => freeDaysList.appendChild(dayChip(d, [])));
+        } else if (!upcoming.length) {
+          freeDaysList.appendChild(
+            el(
+              "p",
+              "basis-full text-xs text-muted",
+              "Không còn ngày nào sắp tới theo bộ lọc này.",
+            ),
+          );
+        } else {
+          const min = Math.min(...upcoming.map(countOf));
+          freeDaysList.appendChild(
+            el(
+              "p",
+              "basis-full text-xs text-muted mb-0.5",
+              `Không còn ngày trống hoàn toàn. Ngày ít người bận nhất (${min} người):`,
+            ),
+          );
+          upcoming
+            .filter((d) => countOf(d) === min)
+            .forEach((d) =>
+              freeDaysList.appendChild(dayChip(d, byDate.get(d.key) || [])),
+            );
+        }
+      }
+
+      function renderParticipants() {
+        // A participant = ticked "Tôi tham gia" or has at least one busy day
+        const counts = new Map();
+        for (const rec of state.busy) {
+          if (ACTIVE_SET.has(rec.date)) counts.set(rec.uid, (counts.get(rec.uid) || 0) + 1);
+        }
+        const uids = new Set([...state.users.keys(), ...counts.keys()]);
+        const people = [...uids]
+          .map((uid) => ({ uid, ...userInfo(uid), count: counts.get(uid) || 0 }))
+          .filter((p) => p.done || p.count > 0)
+          .sort((a, b) => a.name.localeCompare(b.name, "vi"));
+
+        participantCount.textContent = `${people.length} người`;
+        participantsList.replaceChildren();
+        if (!people.length) {
+          participantsList.appendChild(el("p", "text-xs text-muted", "Chưa có ai tham gia."));
+        } else {
+          people.forEach((p) => {
+            const badge = el("div", "inline-flex items-center gap-1.5 px-2 py-1 bg-bg border border-line rounded-[3px] text-xs");
+            const sw = el("span", "w-2.5 h-2.5 rounded-[2px] shrink-0 ring-1 ring-black/10");
+            sw.style.backgroundColor = p.color;
+            badge.append(sw, el("span", "font-medium text-ink", p.name + (p.uid === state.uid ? " (bạn)" : "")));
+            badge.append(
+              p.count > 0
+                ? el("span", "font-mono text-muted", `${p.count} ngày bận`)
+                : el("span", "text-[10px] px-1.5 py-0.5 rounded-[2px] bg-emerald-50 text-emerald-700 border border-emerald-200", "rảnh hết"),
+            );
+            participantsList.appendChild(badge);
+          });
+        }
+
+        const freeAll = people.filter((p) => p.count === 0).length;
+        doneSummary.textContent = people.length
+          ? `${people.length} người đã điền · ${freeAll} người rảnh hết`
+          : 'Mỗi người nhập tên, rồi tích "Tôi tham gia" hoặc đánh dấu ngày bận.';
+        joinCheckbox.checked = !!state.profile.done;
+        joinCheckbox.disabled = !state.uid;
+      }
+
+      // =========================================================================
+      // RENDER: CALENDARS
+      // =========================================================================
+      // Builds cells for one month. Days outside [fromDay, toDay] are "Ngoài lịch".
+      // trimLeading: start at the Monday of the week containing fromDay.
+      function buildMonthCells(year, month, fromDay, toDay, trimLeading) {
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        let first = 1;
+        if (trimLeading) {
+          const off = (new Date(year, month, fromDay).getDay() + 6) % 7;
+          first = Math.max(1, fromDay - off);
+        }
+        const cells = [];
+        const lead = (new Date(year, month, first).getDay() + 6) % 7;
+        for (let i = 0; i < lead; i++) cells.push({ type: "empty" });
+        for (let d = first; d <= daysInMonth; d++) {
+          if (d < fromDay || d > toDay)
+            cells.push({ type: "disabled", day: d });
+          else {
+            const dt = new Date(year, month, d);
+            cells.push({ type: "active", day: d, key: keyOf(dt), dateObj: dt });
+          }
+        }
+        while (cells.length % 7 !== 0) cells.push({ type: "empty" });
+        return cells;
+      }
+
+      function createMonthSection(title, subtitle, cells, byDate) {
+        const card = el(
+          "div",
+          "bg-surface border border-line rounded-[4px] overflow-hidden",
+        );
+        const header = el(
+          "div",
+          "px-4 py-2.5 border-b border-line bg-bg flex items-center justify-between",
+        );
+        header.append(
+          el("h3", "text-sm font-semibold text-ink tracking-tight", title),
+          el("span", "text-[11px] font-mono text-muted", subtitle),
+        );
+        card.appendChild(header);
+
+        const dowRow = el(
+          "div",
+          "grid grid-cols-7 border-b border-line bg-surface",
+        );
+        DAY_HEADERS.forEach((name, idx) => {
+          dowRow.appendChild(
+            el(
+              "div",
+              `py-2 text-center text-[11px] font-semibold uppercase tracking-wider border-r last:border-r-0 border-line ${idx >= 4 ? "text-ink bg-zinc-50" : "text-muted"}`,
+              name,
+            ),
+          );
+        });
+        card.appendChild(dowRow);
+
+        const grid = el("div", "grid grid-cols-7");
+        cells.forEach((item) => {
+          if (item.type === "empty") {
+            grid.appendChild(
+              el(
+                "div",
+                "min-h-[60px] sm:min-h-[108px] bg-zinc-50/70 border-b border-r border-line",
+              ),
+            );
+            return;
+          }
+          if (item.type === "disabled") {
+            const c = el(
+              "div",
+              "min-h-[60px] sm:min-h-[108px] p-1 sm:p-2 bg-zinc-100/70 border-b border-r border-line text-zinc-400 select-none flex flex-col justify-between",
+            );
+            c.append(
+              el(
+                "span",
+                "text-xs sm:text-sm font-mono font-medium opacity-60",
+                item.day,
+              ),
+              el("span", "hidden sm:inline text-[10px] text-zinc-400/70", "Ngoài lịch"),
+            );
+            grid.appendChild(c);
+            return;
+          }
+
+          const { key, dateObj } = item;
+          const wk = isWeekend(dateObj);
+          const today = key === state.todayKey;
+          const past = isPast(key);
+          const list = byDate.get(key) || [];
+          const free = list.length === 0;
+
+          const cell = el(
+            "button",
+            `day-cell relative text-left min-w-0 min-h-[60px] sm:min-h-[108px] p-1 sm:p-2 border-b border-r border-line cursor-pointer flex flex-col gap-1 sm:gap-1.5 ${
+              past ? "bg-zinc-50 opacity-50" : wk ? "bg-zinc-50/50" : "bg-white"
+            }`,
+          );
+          cell.type = "button";
+          cell.setAttribute(
+            "aria-label",
+            `${FULL_DAYS_VN[dateObj.getDay()]} ${ddmm(dateObj)}: ${past ? "đã qua, " : ""}${free ? "trống" : list.length + " người bận"}`,
+          );
+          cell.addEventListener("click", () => openDayModal(key));
+
+          const top = el(
+            "div",
+            "flex items-center justify-between gap-1 w-full",
+          );
+          top.appendChild(
+            el(
+              "span",
+              today
+                ? "px-1.5 py-0.5 text-[11px] sm:text-xs font-mono font-bold bg-ink text-white rounded-[2px] leading-none"
+                : "text-xs sm:text-sm font-mono font-semibold text-ink leading-none",
+              item.day,
+            ),
+          );
+          if (past) {
+            top.appendChild(
+              el("span", "text-[10px] text-muted hidden sm:inline", "Đã qua"),
+            );
+          } else if (free) {
+            const tag = el(
+              "span",
+              "inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700",
+            );
+            tag.append(
+              el("span", "w-1.5 h-1.5 rounded-[1px] bg-free"),
+              el("span", "hidden sm:inline", "Trống"),
+            );
+            top.appendChild(tag);
+          } else {
+            const cnt = el("span", "text-[10px] font-mono font-medium text-muted");
+            cnt.append(el("span", "sm:hidden", String(list.length)), el("span", "hidden sm:inline", `${list.length} bận`));
+            top.appendChild(cnt);
+          }
+          cell.appendChild(top);
+
+          if (list.length) {
+            // Phones: coloured dots. Larger screens: name tags.
+            const dots = el("div", "flex sm:hidden flex-wrap items-center gap-0.5 w-full");
+            list.slice(0, 6).forEach((rec) => {
+              const dot = el("span", "w-2 h-2 rounded-full ring-1 ring-black/10");
+              dot.style.backgroundColor = userInfo(rec.uid).color;
+              dots.appendChild(dot);
+            });
+            if (list.length > 6) dots.appendChild(el("span", "text-[9px] leading-none text-muted", `+${list.length - 6}`));
+            cell.appendChild(dots);
+
+            const wrap = el(
+              "div",
+              "hidden sm:flex flex-col gap-1 overflow-hidden w-full",
+            );
+            const maxVisible = 3;
+            list.slice(0, maxVisible).forEach((rec) => {
+              const u = userInfo(rec.uid);
+              const tag = el(
+                "div",
+                "flex items-center justify-between gap-1 px-1.5 py-0.5 rounded-[2px] text-[11px] font-medium min-w-0",
+              );
+              tag.style.backgroundColor = u.color;
+              tag.style.color = textColorFor(u.color);
+              tag.title = rec.reason ? `${u.name}: ${rec.reason}` : u.name;
+              tag.appendChild(el("span", "truncate", u.name));
+              if (rec.reason && rec.reason.trim()) {
+                const icon = el("span", "shrink-0 opacity-80");
+                icon.innerHTML =
+                  '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M7 8h10M7 12h6" /></svg>';
+                tag.appendChild(icon);
+              }
+              wrap.appendChild(tag);
+            });
+            if (list.length > maxVisible)
+              wrap.appendChild(
+                el(
+                  "div",
+                  "text-[10px] font-mono text-muted pl-0.5",
+                  `+${list.length - maxVisible} nữa`,
+                ),
+              );
+            cell.appendChild(wrap);
+          }
+          grid.appendChild(cell);
+        });
+        card.appendChild(grid);
+        return card;
+      }
+
+      let lastCalSig = "";
+      function renderCalendars(byDate) {
+        const sig = JSON.stringify([
+          state.todayKey,
+          ACTIVE_DATES.map((d) =>
+            (byDate.get(d.key) || []).map((r) => {
+              const u = userInfo(r.uid);
+              return [u.name, u.color, r.reason || ""];
+            }),
+          ),
+        ]);
+        if (sig === lastCalSig) return;
+        lastCalSig = sig;
+        calendarContainer.replaceChildren(
+          createMonthSection(
+            "Tháng 12 / 2026",
+            "26/12 – 31/12",
+            buildMonthCells(2026, 11, 26, 31, true),
+            byDate,
+          ),
+          createMonthSection(
+            "Tháng 01 / 2027",
+            "01/01 – 31/01",
+            buildMonthCells(2027, 0, 1, 31, false),
+            byDate,
+          ),
+        );
+      }
+
+      function renderAll() {
+        const byDate = buildByDateMap();
+        renderSummary(byDate);
+        renderCalendars(byDate);
+        if (
+          state.selectedDate &&
+          !dayModalBackdrop.classList.contains("hidden")
+        ) {
+          renderModal(state.selectedDate, false); // never overwrite what the user is typing
+        }
+      }
+
+      // =========================================================================
+      // MODAL
+      // =========================================================================
+      function setModalBusyState(busy) {
+        if (busy) {
+          saveBusyBtn.disabled = true;
+          removeBusyBtn.disabled = true;
+        } else {
+          removeBusyBtn.disabled = false;
+          if (state.selectedDate) renderModal(state.selectedDate, false);
+        }
+      }
+
+      function renderModal(key, resetInput) {
+        const dt = parseKey(key);
+        modalDayOfWeek.textContent = FULL_DAYS_VN[dt.getDay()];
+        modalDateTitle.textContent = `${ddmm(dt)}/${dt.getFullYear()}`;
+
+        const recs = buildByDateMap().get(key) || [];
+        modalBusyCount.textContent = recs.length
+          ? `${recs.length} người bận`
+          : "Trống hoàn toàn";
+        modalBusyList.replaceChildren();
+
+        if (!recs.length) {
+          const box = el(
+            "div",
+            "p-3 bg-emerald-50/70 border border-emerald-200 rounded-[3px] text-xs text-emerald-800 flex items-center gap-2",
+          );
+          box.append(
+            el("span", "w-2 h-2 rounded-[2px] bg-free shrink-0"),
+            el("span", "", "Chưa có ai bận ngày này. Rất đẹp để chốt kèo lẩu!"),
+          );
+          modalBusyList.appendChild(box);
+        } else {
+          recs.forEach((rec) => {
+            const u = userInfo(rec.uid);
+            const mine = rec.uid === state.uid;
+            const item = el(
+              "div",
+              "flex items-start justify-between gap-3 p-2.5 bg-bg border border-line rounded-[3px]",
+            );
+            const left = el("div", "flex items-start gap-2.5 min-w-0");
+            const sw = el("span", "w-3 h-3 rounded-[2px] mt-0.5 shrink-0");
+            sw.style.backgroundColor = u.color;
+            const info = el("div", "min-w-0");
+            info.appendChild(
+              el(
+                "p",
+                "text-sm font-medium text-ink leading-tight break-words",
+                u.name + (mine ? " (bạn)" : ""),
+              ),
+            );
+            info.appendChild(
+              rec.reason && rec.reason.trim()
+                ? el("p", "text-xs text-muted mt-1 break-words", rec.reason)
+                : el(
+                    "p",
+                    "text-xs text-zinc-400 italic mt-0.5",
+                    "Không ghi lý do",
+                  ),
+            );
+            left.append(sw, info);
+            item.appendChild(left);
+            if (mine && !isPast(key)) {
+              const del = el(
+                "button",
+                "p-1 text-muted hover:text-red-600 hover:bg-red-50 rounded-[2px] transition-colors shrink-0",
+              );
+              del.type = "button";
+              del.title = "Xóa mục này";
+              del.setAttribute("aria-label", "Xóa lịch bận của bạn");
+              del.innerHTML =
+                '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>';
+              del.addEventListener("click", () => removeBusy(key));
+              item.appendChild(del);
+            }
+            modalBusyList.appendChild(item);
+          });
+        }
+
+        const past = isPast(key);
+        const hasName = state.profile.name.trim().length > 0;
+        const mineRec = recs.find((r) => r.uid === state.uid);
+
+        pastNote.classList.toggle("hidden", !past);
+        noNameWarning.classList.toggle("hidden", past || hasName);
+        reasonInput.disabled = past;
+        saveBusyBtn.disabled = past || !hasName || !state.uid || actionInFlight;
+        saveBusyBtn.textContent = mineRec
+          ? "Cập nhật lý do"
+          : "Đánh dấu bận ngày này";
+        removeBusyBtn.classList.toggle("hidden", !mineRec || past);
+        if (resetInput) reasonInput.value = mineRec ? mineRec.reason || "" : "";
+      }
+
+      function openDayModal(key) {
+        state.selectedDate = key;
+        lastFocus = document.activeElement;
+        renderModal(key, true);
+        dayModalBackdrop.classList.remove("hidden");
+        dayModalBackdrop.classList.add("flex");
+        setTimeout(
+          () => (reasonInput.disabled ? closeModalBtn : reasonInput).focus(),
+          0,
+        );
+      }
+
+      function closeDayModal() {
+        dayModalBackdrop.classList.add("hidden");
+        dayModalBackdrop.classList.remove("flex");
+        state.selectedDate = null;
+        if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+      }
+
+      // =========================================================================
+      // EVENTS
+      // =========================================================================
+      userNameInput.addEventListener("input", () => {
+        state.profile.name = userNameInput.value.slice(0, 24);
+        saveLocalProfile();
+        popoverColorBar.textContent =
+          state.profile.name.trim() || "Tên của bạn";
+        scheduleProfileSave();
+        if (
+          state.selectedDate &&
+          !dayModalBackdrop.classList.contains("hidden")
+        )
+          renderModal(state.selectedDate, false);
+      });
+      userNameInput.addEventListener("blur", saveProfileNow);
+      userNameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          userNameInput.blur();
+        }
+      });
+
+      nativeColorInput.addEventListener("input", (e) =>
+        onColorChanged(e.target.value),
+      );
+
+      rgbToggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = rgbPopover.classList.toggle("hidden") === false;
+        rgbToggleBtn.setAttribute("aria-expanded", String(open));
+      });
+      const closePopover = () => {
+        rgbPopover.classList.add("hidden");
+        rgbToggleBtn.setAttribute("aria-expanded", "false");
+      };
+      closeRgbPopoverBtn.addEventListener("click", closePopover);
+      document.addEventListener("click", (e) => {
+        if (!rgbPickerWrapper.contains(e.target)) closePopover();
+      });
+
+      const hexFromSliders = () =>
+        rgbToHex(sliders[0].value, sliders[1].value, sliders[2].value);
+      sliders.forEach((s, i) =>
+        s.addEventListener("input", () => {
+          nums[i].value = s.value;
+          onColorChanged(hexFromSliders());
+        }),
+      );
+      nums.forEach((n, i) => {
+        n.addEventListener("input", () => {
+          if (n.value === "") return; // let the user clear the box and type a new value
+          const v = Number(n.value);
+          if (Number.isFinite(v) && v >= 0 && v <= 255) {
+            sliders[i].value = Math.round(v);
+            onColorChanged(hexFromSliders());
+          }
+        });
+        n.addEventListener("change", () => syncColorUI(state.profile.color)); // normalize on leave
+      });
+
+      freeFilterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.freeFilter = btn.dataset.filter;
+          freeFilterBtns.forEach((b) => {
+            const on = b.dataset.filter === state.freeFilter;
+            b.setAttribute("aria-pressed", String(on));
+            b.className = `free-filter-btn px-2.5 py-1 text-xs font-medium rounded-[2px] transition-colors ${on ? "bg-ink text-white" : "text-muted hover:text-ink"}`;
+          });
+          renderSummary(buildByDateMap());
+        });
+      });
+
+      joinCheckbox.addEventListener("change", async () => {
+        const want = joinCheckbox.checked;
+        if (!state.profile.name.trim()) {
+          joinCheckbox.checked = !want;
+          showToast("Vui lòng nhập tên của bạn trước.", "error");
+          userNameInput.focus();
+          return;
+        }
+        if (!want) {
+          const mine = state.busy.filter((r) => r.uid === state.uid && ACTIVE_SET.has(r.date)).length;
+          if (mine) {
+            joinCheckbox.checked = true;
+            showToast(`Bạn đang có ${mine} ngày bận nên vẫn được tính là tham gia.`, "info");
+            return;
+          }
+        }
+        state.profile.done = want;
+        saveLocalProfile();
+        renderParticipants();
+        if (await saveProfileNow()) {
+          showToast(want ? "Đã ghi nhận bạn tham gia." : "Đã bỏ tham gia.", "success");
+        } else {
+          state.profile.done = !want;
+          saveLocalProfile();
+          renderParticipants();
+        }
+      });
+
+      closeModalBtn.addEventListener("click", closeDayModal);
+      dayModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === dayModalBackdrop) closeDayModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (!dayModalBackdrop.classList.contains("hidden")) closeDayModal();
+        else closePopover();
+      });
+
+      saveBusyBtn.addEventListener("click", () => {
+        if (state.selectedDate) setBusy(state.selectedDate, reasonInput.value);
+      });
+      reasonInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && state.selectedDate && !saveBusyBtn.disabled)
+          setBusy(state.selectedDate, reasonInput.value);
+      });
+      removeBusyBtn.addEventListener("click", () => {
+        if (state.selectedDate) removeBusy(state.selectedDate);
+      });
+
+      // Roll "today" over at midnight if the tab stays open
+      setInterval(() => {
+        const k = getTodayKey();
+        if (k !== state.todayKey) {
+          state.todayKey = k;
+          renderAll();
+        }
+      }, 60 * 1000);
+
+      // =========================================================================
+      // INIT
+      // =========================================================================
+      function startDemo() {
+        store.mode = "demo";
+        state.uid = getDemoUid();
+        loadDemo();
+        applyDemo();
+        adoptServerProfile();
+        setSyncStatus("demo", "Chế độ Demo");
+        renderAll();
+      }
+
+      let subscribed = false;
+      function subscribeRealtime() {
+        if (subscribed) return;
+        subscribed = true;
+        const onErr = (err) => {
+          console.error("Lỗi đồng bộ Firestore:", err);
+          setSyncStatus("error", "Mất kết nối");
+          showToast(
+            "Không đồng bộ được dữ liệu. " + friendlyError(err),
+            "error",
+          );
+        };
+        onSnapshot(
+          collection(store.db, "events", EVENT_ID, "users"),
+          (snap) => {
+            state.users = new Map(snap.docs.map((d) => [d.id, d.data()]));
+            adoptServerProfile();
+            setSyncStatus("live", "Realtime Sync");
+            renderAll();
+          },
+          onErr,
+        );
+        onSnapshot(
+          collection(store.db, "events", EVENT_ID, "busy"),
+          (snap) => {
+            state.busy = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderAll();
+          },
+          onErr,
+        );
+      }
+
+      async function initApp() {
+        loadLocalProfile();
+        userNameInput.value = state.profile.name;
+        syncColorUI(state.profile.color);
+        renderAll();
+
+        const configured =
+          FIREBASE_CONFIG.apiKey &&
+          FIREBASE_CONFIG.apiKey !== "PASTE_YOUR_API_KEY";
+        if (!configured) {
+          startDemo();
+          return;
+        }
+
+        setSyncStatus("wait", "Đang kết nối...");
+        try {
+          const app = initializeApp(FIREBASE_CONFIG);
+          const auth = getAuth(app);
+          store.db = getFirestore(app);
+          store.mode = "firebase";
+          onAuthStateChanged(auth, (user) => {
+            if (!user) return;
+            state.uid = user.uid;
+            subscribeRealtime();
+            renderAll();
+          });
+          await signInAnonymously(auth);
+        } catch (err) {
+          console.error("Lỗi khởi tạo Firebase:", err);
+          setSyncStatus("error", "Lỗi kết nối");
+          showToast(friendlyError(err), "error");
+        }
+      }
+
+      initApp();
+    </script>
+  </body>
+</html>
