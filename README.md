@@ -15,7 +15,7 @@ Toàn bộ web nằm trong `index.html` (HTML, JavaScript thuần, Tailwind và 
 npx serve .
 ```
 
-Bản chạy trên máy dùng chung dữ liệu Firestore với web thật.
+Bản chạy trên máy dùng chung dữ liệu Firestore với web thật. Muốn thử mà không ghi vào dữ liệu của nhóm, thêm `?demo=1` vào cuối địa chỉ.
 
 ## Firebase
 

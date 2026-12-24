@@ -2,7 +2,7 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Chốt Lịch Ăn Lẩu · 26/12/2026 – 31/01/2027</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -62,18 +62,55 @@
         background: #a1a1aa;
       }
 
-      @keyframes modalIn {
-        from {
-          opacity: 0;
-          transform: translateY(6px) scale(0.985);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0) scale(1);
+      html {
+        scrollbar-gutter: stable;
+        /* 16px up to 1280px wide, then grows to 20px at about 2275px */
+        font-size: clamp(100%, 0.4vw + 10.9px, 125%);
+      }
+      .page-width {
+        width: 100%;
+        max-width: 120rem;
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 2.5vw, 4rem);
+      }
+      .cal-cell {
+        min-height: 72px;
+      }
+      @media (min-width: 640px) {
+        .cal-cell {
+          min-height: clamp(6.5rem, 13vh, 10rem);
         }
       }
-      .animate-modal {
-        animation: modalIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      button,
+      label,
+      input {
+        touch-action: manipulation;
+      }
+      :focus-visible {
+        outline: 2px solid #18181b;
+        outline-offset: 2px;
+      }
+
+      /* ---------- Animation ---------- */
+      @keyframes riseIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+      }
+      .animate-rise {
+        animation: riseIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+        animation-delay: var(--delay, 0ms);
+      }
+
+      @keyframes popIn {
+        from {
+          opacity: 0;
+          transform: translateY(-4px) scale(0.98);
+        }
+      }
+      .animate-pop {
+        animation: popIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
       }
 
       @keyframes toastIn {
@@ -81,13 +118,162 @@
           opacity: 0;
           transform: translateY(8px);
         }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
       }
       .animate-toast {
-        animation: toastIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        animation: toastIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      /* Bottom sheet on phones, centred dialog on larger screens */
+      @keyframes dimIn {
+        from {
+          background-color: transparent;
+        }
+      }
+      @keyframes dimOut {
+        to {
+          background-color: transparent;
+        }
+      }
+      @keyframes fadeOut {
+        to {
+          opacity: 0;
+        }
+      }
+      @keyframes sheetIn {
+        from {
+          transform: translateY(100%);
+        }
+      }
+      @keyframes sheetOut {
+        to {
+          transform: translateY(100%);
+        }
+      }
+      @keyframes dialogIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.98);
+        }
+      }
+      .sheet-backdrop {
+        animation: dimIn 0.2s ease-out;
+      }
+      .sheet-panel {
+        max-height: 88vh;
+        max-height: 88dvh;
+        padding-bottom: env(safe-area-inset-bottom);
+        animation: sheetIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .sheet-backdrop.closing {
+        pointer-events: none;
+        animation: dimOut 0.16s ease-in forwards;
+      }
+      .sheet-backdrop.closing .sheet-panel {
+        animation: sheetOut 0.16s ease-in forwards;
+      }
+      @media (min-width: 640px) {
+        .sheet-panel {
+          animation: dialogIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .sheet-backdrop.closing .sheet-panel {
+          animation: fadeOut 0.16s ease-in forwards;
+        }
+      }
+
+      /* A day whose data just changed */
+      @keyframes dayChanged {
+        0% {
+          box-shadow: inset 0 0 0 2px #10b981;
+          background-color: #d1fae5;
+        }
+        100% {
+          box-shadow: inset 0 0 0 2px transparent;
+        }
+      }
+      .day-changed {
+        animation: dayChanged 1.2s ease-out;
+      }
+
+      /* "Nháy ngày đẹp": three slow flashes on the suggested days */
+      @keyframes dayFlash {
+        50% {
+          background-color: #6ee7b7;
+          box-shadow: inset 0 0 0 3px #059669;
+        }
+      }
+      .day-flash {
+        z-index: 5;
+        animation: dayFlash 0.9s ease-in-out 3;
+      }
+
+      @keyframes skeleton {
+        50% {
+          opacity: 0.45;
+        }
+      }
+      .skeleton {
+        background: #e4e4e7;
+        animation: skeleton 1.2s ease-in-out infinite;
+      }
+      .is-loading {
+        pointer-events: none;
+      }
+      .is-loading .free-tag {
+        visibility: hidden;
+      }
+
+      /* Guide: a finger tap marks the day as busy */
+      @keyframes guideTap {
+        0%,
+        30% {
+          transform: scale(1);
+        }
+        40% {
+          transform: scale(0.9);
+        }
+        50%,
+        100% {
+          transform: scale(1);
+        }
+      }
+      @keyframes guideMark {
+        0%,
+        42% {
+          opacity: 0;
+        }
+        50%,
+        92% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      .guide-tap {
+        animation: guideTap 2.8s ease-in-out infinite;
+      }
+      .guide-mark {
+        animation: guideMark 2.8s ease-in-out infinite;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-delay: 0ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+        .guide-mark {
+          animation: none;
+        }
+        /* No flashing: hold a steady highlight instead */
+        .day-flash {
+          animation: none;
+          background-color: #a7f3d0;
+          box-shadow: inset 0 0 0 3px #059669;
+        }
       }
 
       .day-cell {
@@ -96,251 +282,117 @@
           background-color 0.14s ease,
           box-shadow 0.14s ease;
       }
-      .day-cell:hover {
-        border-color: #18181b;
-        z-index: 10;
-        box-shadow: 0 2px 10px rgba(24, 24, 27, 0.06);
+      @media (hover: hover) {
+        .day-cell:hover {
+          border-color: #18181b;
+          z-index: 10;
+          box-shadow: 0 2px 10px rgba(24, 24, 27, 0.06);
+        }
+      }
+      .day-cell:active {
+        background-color: #f4f4f5;
       }
       .day-cell:focus-visible {
         outline: 2px solid #18181b;
         outline-offset: -2px;
         z-index: 10;
       }
-
-      input[type="range"].rgb-slider {
-        -webkit-appearance: none;
-        appearance: none;
-        height: 4px;
-        border-radius: 2px;
-        background: #e4e4e7;
-        outline: none;
-      }
-      input[type="range"].rgb-slider::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        appearance: none;
-        width: 12px;
-        height: 12px;
-        border-radius: 2px;
-        background: #18181b;
-        cursor: pointer;
-        border: 1px solid #ffffff;
-      }
-      input[type="range"].rgb-slider::-moz-range-thumb {
-        width: 12px;
-        height: 12px;
-        border-radius: 2px;
-        background: #18181b;
-        cursor: pointer;
-        border: 1px solid #ffffff;
-      }
     </style>
   </head>
   <body class="min-h-screen flex flex-col">
     <!-- HEADER -->
-    <header class="bg-surface border-b border-line sticky top-0 z-30">
+    <header class="bg-surface border-b border-line sm:sticky sm:top-0 z-30">
       <div
-        class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3"
+        class="page-width py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3"
       >
-        <div class="flex items-center justify-between lg:justify-start gap-3.5">
-          <div class="flex items-center gap-2.5">
+        <div class="flex items-center justify-between md:justify-start gap-3 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0">
             <div
-              class="w-8 h-8 bg-ink text-white flex items-center justify-center rounded-[3px] font-bold text-xs tracking-wider"
+              class="w-9 h-9 bg-ink text-white flex items-center justify-center rounded-[3px] font-bold text-xs tracking-wider shrink-0"
+              aria-hidden="true"
             >
               LẨU
             </div>
-            <div>
+            <div class="min-w-0">
               <h1
-                class="text-sm sm:text-base font-semibold tracking-tight text-ink leading-tight"
+                class="text-base font-semibold tracking-tight text-ink leading-tight"
               >
                 Chốt Lịch Ăn Lẩu
               </h1>
-              <p class="text-[11px] font-mono text-muted">
-                26/12/2026 – 31/01/2027
+              <p class="flex items-center gap-1.5 text-xs text-muted" role="status">
+                <span
+                  id="syncDot"
+                  class="w-2 h-2 rounded-full bg-amber-400 shrink-0"
+                ></span>
+                <span id="syncText">Đang kết nối...</span>
               </p>
             </div>
           </div>
-          <div
-            class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-bg border border-line rounded-[3px] text-[11px] font-medium text-muted"
+          <button
+            id="helpBtn"
+            type="button"
+            class="min-h-[44px] sm:min-h-[36px] px-3 inline-flex items-center gap-1.5 border border-line rounded-[3px] bg-bg text-xs font-medium text-ink hover:border-ink transition-colors shrink-0"
           >
-            <span
-              id="syncDot"
-              class="w-2 h-2 rounded-[1px] bg-amber-400"
-            ></span>
-            <span id="syncText">Đang kết nối...</span>
-          </div>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.2 9a3.9 3.9 0 017.6 1c0 2.6-3.8 3-3.8 5M12 18.5h.01M22 12a10 10 0 11-20 0 10 10 0 0120 0z" />
+            </svg>
+            Hướng dẫn
+          </button>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div class="flex items-center gap-2 flex-1 sm:flex-initial">
-            <label
-              for="userNameInput"
-              class="text-xs font-medium text-muted whitespace-nowrap"
-              >Tên của bạn:</label
-            >
-            <input
-              id="userNameInput"
-              type="text"
-              maxlength="24"
-              autocomplete="nickname"
-              placeholder="Nhập tên (VD: Minh)..."
-              class="w-full sm:w-44 px-2.5 py-1.5 text-base sm:text-sm bg-bg border border-line rounded-[3px] focus:outline-none focus:border-ink focus:bg-white transition-colors"
-            />
-          </div>
+        <div class="flex items-center gap-2">
+          <label
+            for="userNameInput"
+            class="text-xs font-medium text-muted whitespace-nowrap"
+            >Tên bạn</label
+          >
+          <input
+            id="userNameInput"
+            type="text"
+            maxlength="24"
+            autocomplete="nickname"
+            enterkeyhint="done"
+            placeholder="VD: Minh"
+            class="min-w-0 flex-1 md:flex-none md:w-48 xl:w-60 h-11 sm:h-9 px-3 text-base sm:text-sm bg-bg border border-line rounded-[3px] focus:border-ink focus:bg-white transition-colors"
+          />
 
-          <div class="relative" id="rgbPickerWrapper">
-            <div
-              class="flex items-center border border-line rounded-[3px] bg-bg overflow-hidden"
+          <div class="relative shrink-0" id="colorPicker">
+            <button
+              id="colorToggleBtn"
+              type="button"
+              aria-expanded="false"
+              aria-controls="colorPopover"
+              aria-label="Chọn màu của bạn"
+              class="h-11 sm:h-9 px-2.5 flex items-center gap-2 border border-line rounded-[3px] bg-bg hover:border-ink transition-colors"
             >
+              <span
+                id="colorSwatchPreview"
+                class="w-5 h-5 rounded-[3px] border border-black/15 transition-colors"
+                style="background-color: #2563eb"
+              ></span>
+              <span class="hidden sm:inline text-xs font-medium text-ink">Màu</span>
+              <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <div
+              id="colorPopover"
+              class="hidden absolute right-0 mt-1.5 w-64 bg-surface border border-line rounded-[4px] shadow-lg p-3 z-40 animate-pop"
+            >
+              <p class="text-xs font-semibold text-ink mb-2">Màu của bạn trên lịch</p>
+              <div id="swatchGrid" class="grid grid-cols-4 gap-2"></div>
               <label
-                class="relative w-8 h-8 cursor-pointer border-r border-line flex items-center justify-center shrink-0"
-                title="Chọn màu của bạn"
+                class="relative mt-2 h-11 flex items-center justify-center border border-line rounded-[3px] bg-bg text-xs font-medium text-ink cursor-pointer hover:border-ink focus-within:border-ink transition-colors"
               >
+                Chọn màu khác...
                 <input
                   id="nativeColorInput"
                   type="color"
                   value="#2563EB"
-                  aria-label="Chọn màu"
                   class="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
                 />
-                <span
-                  id="colorSwatchPreview"
-                  class="w-4 h-4 rounded-[2px] border border-black/15"
-                  style="background-color: #2563eb"
-                ></span>
               </label>
-              <button
-                id="rgbToggleBtn"
-                type="button"
-                aria-expanded="false"
-                aria-controls="rgbPopover"
-                class="px-2.5 h-8 flex items-center gap-2 text-xs font-mono text-ink hover:bg-zinc-100 transition-colors"
-                title="Chỉnh thông số RGB chi tiết"
-              >
-                <span id="rgbCodeDisplay" class="hidden sm:inline">rgb(37, 99, 235)</span>
-                <svg
-                  class="w-3.5 h-3.5 text-muted"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M19 9l-7 7-7-7"
-                  />
-                </svg>
-              </button>
-            </div>
-
-            <div
-              id="rgbPopover"
-              class="hidden absolute right-0 mt-1.5 w-64 bg-surface border border-line rounded-[4px] shadow-lg p-3.5 z-40 space-y-3 animate-modal"
-            >
-              <div
-                class="flex items-center justify-between pb-2 border-b border-line"
-              >
-                <span class="text-xs font-semibold text-ink">Bảng màu RGB</span>
-                <span
-                  id="hexCodeDisplay"
-                  class="text-[11px] font-mono text-muted uppercase"
-                  >#2563EB</span
-                >
-              </div>
-              <div class="space-y-1">
-                <div class="flex items-center justify-between text-xs">
-                  <label
-                    for="sliderR"
-                    class="font-mono font-semibold text-red-600"
-                    >R</label
-                  >
-                  <input
-                    id="numR"
-                    type="number"
-                    min="0"
-                    max="255"
-                    value="37"
-                    aria-label="Kênh R"
-                    class="w-14 px-1.5 py-0.5 text-right font-mono text-xs bg-bg border border-line rounded-[2px] focus:outline-none focus:border-ink"
-                  />
-                </div>
-                <input
-                  id="sliderR"
-                  type="range"
-                  min="0"
-                  max="255"
-                  value="37"
-                  class="rgb-slider w-full"
-                />
-              </div>
-              <div class="space-y-1">
-                <div class="flex items-center justify-between text-xs">
-                  <label
-                    for="sliderG"
-                    class="font-mono font-semibold text-emerald-600"
-                    >G</label
-                  >
-                  <input
-                    id="numG"
-                    type="number"
-                    min="0"
-                    max="255"
-                    value="99"
-                    aria-label="Kênh G"
-                    class="w-14 px-1.5 py-0.5 text-right font-mono text-xs bg-bg border border-line rounded-[2px] focus:outline-none focus:border-ink"
-                  />
-                </div>
-                <input
-                  id="sliderG"
-                  type="range"
-                  min="0"
-                  max="255"
-                  value="99"
-                  class="rgb-slider w-full"
-                />
-              </div>
-              <div class="space-y-1">
-                <div class="flex items-center justify-between text-xs">
-                  <label
-                    for="sliderB"
-                    class="font-mono font-semibold text-blue-600"
-                    >B</label
-                  >
-                  <input
-                    id="numB"
-                    type="number"
-                    min="0"
-                    max="255"
-                    value="235"
-                    aria-label="Kênh B"
-                    class="w-14 px-1.5 py-0.5 text-right font-mono text-xs bg-bg border border-line rounded-[2px] focus:outline-none focus:border-ink"
-                  />
-                </div>
-                <input
-                  id="sliderB"
-                  type="range"
-                  min="0"
-                  max="255"
-                  value="235"
-                  class="rgb-slider w-full"
-                />
-              </div>
-              <div class="pt-1 flex items-center justify-between gap-2">
-                <div
-                  id="popoverColorBar"
-                  class="h-6 flex-1 rounded-[2px] border border-black/10 flex items-center justify-center text-[11px] font-medium"
-                  style="background-color: #2563eb"
-                >
-                  Tên của bạn
-                </div>
-                <button
-                  id="closeRgbPopoverBtn"
-                  type="button"
-                  class="px-2.5 py-1 text-xs font-medium bg-ink text-white rounded-[2px] hover:bg-zinc-800 transition-colors"
-                >
-                  Xong
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -348,130 +400,127 @@
     </header>
 
     <!-- MAIN -->
-    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-5">
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <main
+      class="page-width py-4 sm:py-5 flex-1 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] gap-4 xl:gap-5 content-start items-start"
+    >
+      <!-- Join -->
+      <label
+        class="animate-rise lg:col-start-2 lg:row-start-1 flex items-start gap-3 p-4 rounded-[4px] border border-line bg-surface cursor-pointer hover:border-ink has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50 transition-colors"
+      >
+        <input
+          id="joinCheckbox"
+          type="checkbox"
+          class="mt-0.5 w-5 h-5 accent-emerald-600 shrink-0 cursor-pointer disabled:cursor-not-allowed"
+        />
+        <span class="min-w-0">
+          <span class="block text-sm font-semibold text-ink leading-snug">Tôi tham gia</span>
+          <span class="block text-xs text-muted mt-0.5">Không bận ngày nào thì chỉ cần tích ô này.</span>
+        </span>
+      </label>
+
+      <div class="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1 lg:row-span-2">
         <!-- Best days -->
-        <div
-          class="lg:col-span-8 bg-surface border border-line rounded-[4px] p-4 flex flex-col"
+        <section
+          class="animate-rise bg-surface border border-line rounded-[4px] p-4"
+          style="--delay: 50ms"
+          aria-labelledby="bestDaysTitle"
         >
-          <div
-            class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-line"
-          >
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 bg-free rounded-[2px]"></span>
-              <h2 class="text-sm font-semibold text-ink tracking-tight">
-                Ngày chốt kèo đẹp nhất (0 người bận)
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
+            <div>
+              <h2 id="bestDaysTitle" class="text-base font-semibold text-ink tracking-tight">
+                Ngày đẹp nhất
               </h2>
-              <span
-                id="freeCountBadge"
-                class="text-[11px] font-mono font-medium px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-[2px]"
-                >0 ngày</span
-              >
+              <p id="freeCountBadge" class="text-xs text-muted" role="status">Đang tải...</p>
             </div>
             <div
-              class="inline-flex border border-line rounded-[3px] bg-bg p-0.5 self-start sm:self-auto"
+              class="inline-flex border border-line rounded-[3px] bg-bg p-0.5"
               role="group"
               aria-label="Lọc ngày"
             >
               <button
+                type="button"
                 data-filter="all"
                 aria-pressed="true"
-                class="free-filter-btn px-2.5 py-1 text-xs font-medium rounded-[2px] bg-ink text-white transition-colors"
+                class="free-filter-btn min-h-[40px] sm:min-h-[32px] px-3 text-xs font-medium rounded-[2px] transition-colors bg-ink text-white"
               >
-                Tất cả ngày trống
+                Tất cả
               </button>
               <button
+                type="button"
                 data-filter="weekend"
                 aria-pressed="false"
-                class="free-filter-btn px-2.5 py-1 text-xs font-medium rounded-[2px] text-muted hover:text-ink transition-colors"
+                class="free-filter-btn min-h-[40px] sm:min-h-[32px] px-3 text-xs font-medium rounded-[2px] transition-colors text-muted hover:text-ink"
               >
-                Chỉ cuối tuần (T6–CN)
+                Cuối tuần (T6–CN)
               </button>
             </div>
           </div>
           <div
             id="freeDaysList"
-            class="pt-3 flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"
+            class="pt-3 grid grid-cols-3 sm:flex sm:flex-wrap gap-2"
           ></div>
-        </div>
+        </section>
 
-        <!-- Participants -->
-        <div
-          class="lg:col-span-4 bg-surface border border-line rounded-[4px] p-4 flex flex-col"
-        >
-          <div
-            class="flex items-center justify-between pb-3 border-b border-line"
+        <!-- Calendar -->
+        <div class="flex items-center justify-between gap-3">
+          <p class="min-w-0 text-sm text-ink">
+            Chạm vào ngày bạn <strong>bận</strong>. Ngày không đánh dấu được tính là rảnh.
+          </p>
+          <button
+            id="flashBtn"
+            type="button"
+            class="shrink-0 min-h-[44px] sm:min-h-[36px] px-3 inline-flex items-center gap-1.5 rounded-[3px] border border-emerald-600 bg-white text-xs font-semibold text-emerald-800 hover:bg-emerald-50 active:scale-95 transition"
           >
-            <h2 class="text-sm font-semibold text-ink tracking-tight">
-              Thành viên tham gia
-            </h2>
-            <span id="participantCount" class="text-xs font-mono text-muted"
-              >0 người</span
-            >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 3L4 14h7l-1 7 9-11h-7l1-7z" />
+            </svg>
+            Nháy ngày đẹp
+          </button>
+        </div>
+        <section
+          id="calendarContainer"
+          class="space-y-4 is-loading"
+          aria-label="Lịch"
+          aria-busy="true"
+        ></section>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-free"></span>Không ai bận
           </div>
-          <div
-            id="participantsList"
-            class="pt-3 flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"
-          ></div>
-          <div class="mt-auto pt-3">
-            <div class="pt-3 border-t border-line space-y-2.5">
-              <label
-                class="flex items-start gap-2.5 p-2.5 rounded-[3px] border border-line bg-bg cursor-pointer hover:border-ink transition-colors"
-              >
-                <input
-                  id="joinCheckbox"
-                  type="checkbox"
-                  class="mt-0.5 w-4 h-4 accent-emerald-600 shrink-0 cursor-pointer disabled:cursor-not-allowed"
-                />
-                <span class="text-xs leading-snug">
-                  <span class="font-semibold text-ink">Tôi tham gia</span>
-                  <span class="block text-muted mt-0.5">Không bận ngày nào thì chỉ cần tích ô này. Có ngày bận thì bấm vào lịch để đánh dấu.</span>
-                </span>
-              </label>
-              <p id="doneSummary" class="text-[11px] text-muted"></p>
-            </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-[2px] bg-ink"></span>Hôm nay
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-[2px] bg-zinc-200"></span>Đã qua / ngoài lịch
+          </div>
+          <div class="flex items-center gap-1.5 sm:hidden">
+            <span class="px-1 rounded-[2px] bg-blue-600 text-white text-[10px] font-semibold leading-4">Mi</span>Người bận (2 chữ đầu của tên)
           </div>
         </div>
-      </section>
+      </div>
 
-      <!-- Legend -->
+      <!-- Participants -->
       <section
-        class="flex flex-wrap items-center justify-between gap-3 text-xs text-muted"
+        class="animate-rise min-w-0 lg:col-start-2 lg:row-start-2 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto bg-surface border border-line rounded-[4px] p-4"
+        style="--delay: 100ms"
+        aria-labelledby="participantsTitle"
       >
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-[2px] bg-free"></span
-            ><span>Trống hoàn toàn</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span
-              class="w-2.5 h-2.5 rounded-[2px] bg-zinc-100 border border-line"
-            ></span
-            ><span>Cuối tuần (T6–CN)</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-[2px] bg-ink"></span
-            ><span>Hôm nay</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span
-              class="w-2.5 h-2.5 rounded-[2px] bg-zinc-200 opacity-60"
-            ></span
-            ><span>Đã qua</span>
-          </div>
+        <div class="flex items-center justify-between pb-3 border-b border-line">
+          <h2 id="participantsTitle" class="text-base font-semibold text-ink tracking-tight">
+            Thành viên
+          </h2>
+          <span id="participantCount" class="text-xs text-muted"></span>
         </div>
-        <span class="text-[11px]"
-          >Chỉ cần đánh dấu ngày <strong class="text-ink">BẬN</strong>, ngày
-          không đánh dấu được tính là rảnh.</span
-        >
+        <ul id="participantsList" class="divide-y divide-line"></ul>
+        <p id="doneSummary" class="pt-3 border-t border-line text-xs text-muted"></p>
       </section>
-
-      <section id="calendarContainer" class="space-y-6"></section>
     </main>
 
     <footer class="border-t border-line bg-surface mt-8">
       <div
-        class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted"
+        class="page-width py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted"
       >
         <span id="footerText">Chốt Lịch Ăn Lẩu</span>
         <span class="font-mono">26/12/2026 – 31/01/2027</span>
@@ -481,13 +530,13 @@
     <!-- DAY MODAL -->
     <div
       id="dayModalBackdrop"
-      class="fixed inset-0 bg-zinc-900/40 backdrop-blur-[1px] z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4"
+      class="sheet-backdrop fixed inset-0 bg-zinc-900/50 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="modalDateTitle"
-        class="bg-surface border border-line rounded-t-xl sm:rounded-[4px] shadow-xl w-full sm:max-w-md overflow-hidden animate-modal flex flex-col max-h-[88vh]"
+        class="sheet-panel bg-surface border border-line rounded-t-xl sm:rounded-[4px] shadow-xl w-full sm:max-w-md overflow-hidden flex flex-col"
       >
         <div
           class="px-5 py-3.5 border-b border-line flex items-center justify-between bg-bg shrink-0"
@@ -495,7 +544,7 @@
           <div>
             <p
               id="modalDayOfWeek"
-              class="text-[11px] font-semibold text-muted uppercase tracking-wider"
+              class="text-xs font-semibold text-muted"
             ></p>
             <h3
               id="modalDateTitle"
@@ -505,7 +554,7 @@
           <button
             id="closeModalBtn"
             type="button"
-            class="p-1.5 text-muted hover:text-ink hover:bg-zinc-200/60 rounded-[3px] transition-colors"
+            class="w-11 h-11 -mr-2.5 flex items-center justify-center text-muted hover:text-ink hover:bg-zinc-200/60 rounded-[3px] transition-colors"
             aria-label="Đóng"
           >
             <svg
@@ -528,7 +577,7 @@
           <div>
             <div class="flex items-center justify-between mb-2.5">
               <h4
-                class="text-xs font-semibold uppercase tracking-wider text-muted"
+                class="text-sm font-semibold text-ink"
               >
                 Danh sách người bận
               </h4>
@@ -542,7 +591,7 @@
 
           <div class="pt-4 border-t border-line">
             <h4
-              class="text-xs font-semibold uppercase tracking-wider text-muted mb-3"
+              class="text-sm font-semibold text-ink mb-3"
             >
               Trạng thái của bạn
             </h4>
@@ -557,8 +606,14 @@
               id="noNameWarning"
               class="hidden mb-3 p-3 bg-amber-50 border border-amber-200 rounded-[3px] text-xs text-amber-800"
             >
-              Vui lòng nhập <strong>Tên của bạn</strong> ở thanh trên cùng trước
-              khi đánh dấu ngày bận.
+              Bạn cần nhập tên trước khi đánh dấu.
+              <button
+                id="goToNameBtn"
+                type="button"
+                class="mt-2 w-full min-h-[44px] border border-amber-300 bg-white rounded-[3px] text-sm font-medium text-amber-900 hover:border-amber-500 transition-colors"
+              >
+                Nhập tên ngay
+              </button>
             </div>
 
             <div class="space-y-3">
@@ -576,31 +631,98 @@
                   type="text"
                   maxlength="80"
                   placeholder="VD: Tăng ca, về quê, có lịch hẹn khác..."
-                  class="w-full px-3 py-2 text-base sm:text-sm bg-bg border border-line rounded-[3px] focus:outline-none focus:border-ink focus:bg-white transition-colors disabled:opacity-50"
+                  class="w-full px-3 h-11 text-base sm:text-sm bg-bg border border-line rounded-[3px] focus:border-ink focus:bg-white transition-colors disabled:opacity-50"
                 />
               </div>
               <div class="flex items-center gap-2 pt-1">
                 <button
                   id="saveBusyBtn"
                   type="button"
-                  class="flex-1 px-3.5 py-2.5 sm:py-2 bg-ink text-white text-sm font-medium rounded-[3px] hover:bg-zinc-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  class="flex-1 min-h-[44px] px-3.5 bg-ink text-white text-sm font-medium rounded-[3px] hover:bg-zinc-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   Đánh dấu bận ngày này
                 </button>
                 <button
                   id="removeBusyBtn"
                   type="button"
-                  class="hidden px-3.5 py-2.5 sm:py-2 bg-white text-red-600 border border-red-200 text-sm font-medium rounded-[3px] hover:bg-red-50 transition-colors disabled:opacity-40"
+                  class="hidden min-h-[44px] px-3.5 bg-white text-red-600 border border-red-200 text-sm font-medium rounded-[3px] hover:bg-red-50 transition-colors disabled:opacity-40"
                 >
                   Hủy lịch bận
                 </button>
               </div>
-              <p class="text-[11px] text-muted">
+              <p class="text-xs text-muted">
                 Lịch của bạn gắn với trình duyệt này. Muốn sửa thì mở lại bằng
                 đúng máy và trình duyệt đã dùng.
               </p>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GUIDE -->
+    <div
+      id="guideBackdrop"
+      class="sheet-backdrop fixed inset-0 bg-zinc-900/50 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="guideTitle"
+        class="sheet-panel bg-surface border border-line rounded-t-xl sm:rounded-[4px] shadow-xl w-full sm:max-w-md overflow-hidden flex flex-col"
+      >
+        <div class="p-5 overflow-y-auto flex-1">
+          <h2 id="guideTitle" class="text-lg font-semibold text-ink tracking-tight">
+            Cách dùng
+          </h2>
+          <p class="text-sm text-muted mt-0.5">
+            Ai cũng điền lịch bận, web sẽ tìm ngày cả nhóm đi được.
+          </p>
+          <ol class="mt-5 space-y-5">
+            <li class="animate-rise flex items-center gap-4" style="--delay: 120ms">
+              <span class="w-16 h-14 shrink-0 border border-line rounded-[3px] bg-bg flex items-center justify-center gap-1.5" aria-hidden="true">
+                <span class="text-xs font-medium text-ink">Minh</span>
+                <span class="w-3.5 h-3.5 rounded-[2px] bg-blue-600"></span>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-sm font-semibold text-ink">1. Nhập tên và chọn màu</span>
+                <span class="block text-sm text-muted">Ở đầu trang, để cả nhóm nhận ra bạn.</span>
+              </span>
+            </li>
+            <li class="animate-rise flex items-center gap-4" style="--delay: 200ms">
+              <span class="guide-tap w-16 h-14 shrink-0 border border-line rounded-[3px] bg-bg p-1.5 flex flex-col justify-between" aria-hidden="true">
+                <span class="text-xs font-mono font-semibold text-ink leading-none">23</span>
+                <span class="guide-mark h-4 rounded-[2px] bg-blue-600 text-white text-[10px] font-semibold leading-4 text-center">Bận</span>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-sm font-semibold text-ink">2. Chạm vào ngày bạn bận</span>
+                <span class="block text-sm text-muted">Ngày không đánh dấu được tính là rảnh. Chạm lại để sửa hoặc hủy.</span>
+              </span>
+            </li>
+            <li class="animate-rise flex items-center gap-4" style="--delay: 280ms">
+              <span class="w-16 h-14 shrink-0 border border-line rounded-[3px] bg-bg flex items-center justify-center" aria-hidden="true">
+                <span class="w-6 h-6 rounded-[3px] bg-emerald-600 text-white flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
+                </span>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-sm font-semibold text-ink">3. Rảnh hết thì tích "Tôi tham gia"</span>
+                <span class="block text-sm text-muted">Để cả nhóm biết bạn đã xem lịch.</span>
+              </span>
+            </li>
+          </ol>
+          <p class="mt-5 p-3 bg-bg border border-line rounded-[3px] text-xs text-muted">
+            Muốn sửa lịch sau này, hãy mở lại bằng đúng máy và trình duyệt bạn đã dùng.
+          </p>
+        </div>
+        <div class="p-4 border-t border-line shrink-0">
+          <button
+            id="guideStartBtn"
+            type="button"
+            class="w-full min-h-[44px] bg-ink text-white text-sm font-medium rounded-[3px] hover:bg-zinc-800 transition-colors"
+          >
+            Bắt đầu
+          </button>
         </div>
       </div>
     </div>
@@ -662,7 +784,25 @@
       const LS_PROFILE = "hotpot_profile_v4";
       const LS_DEMO_UID = "hotpot_demo_uid_v4";
       const LS_DEMO_DATA = "hotpot_demo_data_v4";
+      const LS_GUIDE = "hotpot_guide_v1";
       const DEFAULT_COLOR = "#2563EB";
+      const SWATCHES = [
+        ["#2563EB", "Xanh dương"],
+        ["#DC2626", "Đỏ"],
+        ["#16A34A", "Xanh lá"],
+        ["#F59E0B", "Vàng cam"],
+        ["#7C3AED", "Tím"],
+        ["#DB2777", "Hồng đậm"],
+        ["#0891B2", "Xanh lơ"],
+        ["#EA580C", "Cam"],
+        ["#92400E", "Nâu"],
+        ["#84CC16", "Xanh chuối"],
+        ["#F9A8D4", "Hồng nhạt"],
+        ["#334155", "Xám đen"],
+      ];
+      // Number of best days shown before "Xem thêm"
+      const wideScreen = window.matchMedia("(min-width: 1536px)");
+      const freePreview = () => (wideScreen.matches ? 8 : 6);
       const UNKNOWN_COLOR = "#71717A";
 
       const pad = (n) => String(n).padStart(2, "0");
@@ -704,13 +844,6 @@
         const n = parseInt(h.slice(1), 16);
         return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
       }
-      function rgbToHex(r, g, b) {
-        const c = (v) =>
-          Math.max(0, Math.min(255, Math.round(Number(v) || 0)))
-            .toString(16)
-            .padStart(2, "0");
-        return `#${c(r)}${c(g)}${c(b)}`.toUpperCase();
-      }
       function textColorFor(hex) {
         const { r, g, b } = hexToRgb(hex);
         return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62
@@ -727,12 +860,17 @@
         users: new Map(), // uid -> { name, color, done }
         busy: [], // { id, date, uid, reason, updatedAt }
         freeFilter: "all",
+        freeExpanded: false,
+        load: "wait", // "wait" | "ok" | "error": never show "nobody is busy" before data arrives
         selectedDate: null,
         todayKey: getTodayKey(),
       };
       const store = { mode: "demo", db: null };
-      let demo = { users: {}, busy: {} };
+      // ?demo=1: try the page without touching the group's data
+      const forceDemo = new URLSearchParams(location.search).has("demo");
+      let demo = { users: {}, busy: {}, seeded: false };
       let profileAdopted = false;
+      let colorChosen = false;
       let lastSavedSig = "";
       let profileTimer = null;
       let actionInFlight = false;
@@ -748,17 +886,18 @@
         syncText = $("syncText"),
         footerText = $("footerText");
       const userNameInput = $("userNameInput");
-      const rgbPickerWrapper = $("rgbPickerWrapper"),
+      const colorPicker = $("colorPicker"),
+        colorToggleBtn = $("colorToggleBtn"),
+        colorPopover = $("colorPopover"),
+        swatchGrid = $("swatchGrid"),
+        colorSwatchPreview = $("colorSwatchPreview"),
         nativeColorInput = $("nativeColorInput");
-      const colorSwatchPreview = $("colorSwatchPreview"),
-        rgbToggleBtn = $("rgbToggleBtn");
-      const rgbCodeDisplay = $("rgbCodeDisplay"),
-        rgbPopover = $("rgbPopover");
-      const hexCodeDisplay = $("hexCodeDisplay"),
-        popoverColorBar = $("popoverColorBar");
-      const closeRgbPopoverBtn = $("closeRgbPopoverBtn");
-      const sliders = [$("sliderR"), $("sliderG"), $("sliderB")];
-      const nums = [$("numR"), $("numG"), $("numB")];
+      const flashBtn = $("flashBtn"),
+        helpBtn = $("helpBtn"),
+        guideBackdrop = $("guideBackdrop"),
+        guideStartBtn = $("guideStartBtn"),
+        goToNameBtn = $("goToNameBtn");
+      const pageRegions = document.querySelectorAll("header, main, footer");
       const freeCountBadge = $("freeCountBadge"),
         freeDaysList = $("freeDaysList");
       const freeFilterBtns = document.querySelectorAll(".free-filter-btn");
@@ -828,7 +967,7 @@
       function setSyncStatus(mode, label) {
         syncText.textContent = label;
         syncDot.className =
-          "w-2 h-2 rounded-[1px] " +
+          "w-2 h-2 rounded-full shrink-0 " +
           (mode === "live"
             ? "bg-free"
             : mode === "demo"
@@ -839,7 +978,7 @@
         footerText.textContent =
           mode === "demo"
             ? "Chốt Lịch Ăn Lẩu · Chế độ Demo: dữ liệu chỉ lưu trên máy này"
-            : "Chốt Lịch Ăn Lẩu · Đồng bộ trực tiếp qua Firestore";
+            : "Chốt Lịch Ăn Lẩu · Lịch tự cập nhật khi có người thay đổi";
       }
 
       function friendlyError(err) {
@@ -867,7 +1006,10 @@
           if (p) {
             if (typeof p.name === "string")
               state.profile.name = p.name.slice(0, 24);
-            if (isHex(p.color)) state.profile.color = p.color.toUpperCase();
+            if (isHex(p.color)) {
+              state.profile.color = p.color.toUpperCase();
+              colorChosen = true;
+            }
             state.profile.done = !!p.done;
           }
         } catch (e) {}
@@ -932,36 +1074,61 @@
           if (document.activeElement !== userNameInput)
             userNameInput.value = state.profile.name;
           syncColorUI(state.profile.color);
-        } else if (state.profile.name.trim()) {
-          saveProfileNow();
+        } else {
+          if (!colorChosen) suggestColor();
+          if (state.profile.name.trim()) saveProfileNow();
         }
       }
 
       // =========================================================================
       // COLOR PICKER
       // =========================================================================
+      const CHECK_SVG =
+        '<svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>';
+      SWATCHES.forEach(([hex, name]) => {
+        const b = el(
+          "button",
+          "h-11 rounded-[3px] border border-black/10 transition-transform active:scale-95",
+        );
+        b.type = "button";
+        b.dataset.hex = hex;
+        b.style.backgroundColor = hex;
+        b.style.color = textColorFor(hex);
+        b.setAttribute("aria-label", name);
+        b.addEventListener("click", () => {
+          onColorChanged(hex);
+          closePopover();
+          colorToggleBtn.focus();
+        });
+        swatchGrid.appendChild(b);
+      });
+
       function syncColorUI(hex) {
         state.profile.color = (isHex(hex) ? hex : DEFAULT_COLOR).toUpperCase();
         const c = state.profile.color;
-        const { r, g, b } = hexToRgb(c);
         nativeColorInput.value = c.toLowerCase();
         colorSwatchPreview.style.backgroundColor = c;
-        popoverColorBar.style.backgroundColor = c;
-        popoverColorBar.style.color = textColorFor(c);
-        popoverColorBar.textContent =
-          state.profile.name.trim() || "Tên của bạn";
-        rgbCodeDisplay.textContent = `rgb(${r}, ${g}, ${b})`;
-        hexCodeDisplay.textContent = c;
-        [r, g, b].forEach((v, i) => {
-          sliders[i].value = v;
-          if (document.activeElement !== nums[i]) nums[i].value = v; // don't fight the user while typing
-        });
+        for (const b of swatchGrid.children) {
+          const on = b.dataset.hex === c;
+          b.setAttribute("aria-pressed", String(on));
+          b.innerHTML = on ? CHECK_SVG : "";
+        }
       }
 
       function onColorChanged(hex) {
+        colorChosen = true;
         syncColorUI(hex);
         saveLocalProfile();
         scheduleProfileSave();
+      }
+
+      // New people start with a colour nobody in the group uses yet.
+      function suggestColor() {
+        const used = new Set(
+          [...state.users.values()].map((u) => String(u.color).toUpperCase()),
+        );
+        const free = SWATCHES.find(([hex]) => !used.has(hex));
+        if (free) syncColorUI(free[0]);
       }
 
       // =========================================================================
@@ -979,12 +1146,39 @@
           return "demo_" + Math.random().toString(36).slice(2, 12);
         }
       }
+      // Made-up people for ?demo=1, added once next to whatever is already there
+      function addSampleData() {
+        const people = [
+          ["Minh Anh", "#2563EB", "Về quê", ["2026-12-26", "2026-12-27", "2027-01-01", "2027-01-02", "2027-01-03"]],
+          ["Quốc Bảo", "#DC2626", "Tăng ca", ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-08", "2027-01-15"]],
+          ["Thu Hà", "#F9A8D4", "Đi Đà Lạt", ["2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04"]],
+          ["Gia Huy", "#F59E0B", "Thi cuối kỳ", ["2027-01-11", "2027-01-12", "2027-01-13", "2027-01-14", "2027-01-15"]],
+          ["Khánh Linh", "#7C3AED", "", ["2026-12-26", "2027-01-01", "2027-01-09", "2027-01-16", "2027-01-24"]],
+          ["Nguyễn Hoàng Phương Nam", "#0891B2", "Đám cưới bạn thân", ["2027-01-01", "2027-01-10", "2027-01-17"]],
+          ["Tuấn", "#92400E", "Trực ca tối", ["2026-12-31", "2027-01-01", "2027-01-05", "2027-01-12", "2027-01-19", "2027-01-26"]],
+          ["Yến Nhi", "#84CC16", "", []],
+        ];
+        people.forEach(([name, color, reason, dates], i) => {
+          const uid = `sample_${i + 1}`;
+          demo.users[uid] = { name, color, done: true, updatedAt: i + 1 };
+          dates.forEach((date) => {
+            demo.busy[`${date}_${uid}`] = { date, uid, reason, updatedAt: i + 1 };
+          });
+        });
+        demo.seeded = true;
+        persistDemo();
+      }
       function loadDemo() {
         try {
           const d = JSON.parse(localStorage.getItem(LS_DEMO_DATA) || "null");
           if (d && typeof d === "object")
-            demo = { users: d.users || {}, busy: d.busy || {} };
+            demo = {
+              users: d.users || {},
+              busy: d.busy || {},
+              seeded: !!d.seeded,
+            };
         } catch (e) {}
+        if (forceDemo && !demo.seeded) addSampleData();
       }
       function persistDemo() {
         try {
@@ -1041,6 +1235,7 @@
             );
           }
           showToast("Đã lưu lịch bận.", "success");
+          if (state.selectedDate === date) closeDayModal();
         } catch (err) {
           console.error("Lỗi lưu ngày bận:", err);
           showToast("Không lưu được. " + friendlyError(err), "error");
@@ -1064,8 +1259,8 @@
               doc(store.db, "events", EVENT_ID, "busy", busyDocId(date)),
             );
           }
-          if (state.selectedDate === date) reasonInput.value = "";
           showToast("Đã hủy lịch bận.", "info");
+          if (state.selectedDate === date) closeDayModal();
         } catch (err) {
           console.error("Lỗi xóa ngày bận:", err);
           showToast("Không xóa được. " + friendlyError(err), "error");
@@ -1113,7 +1308,7 @@
         const wk = isWeekend(d.dateObj);
         const btn = el(
           "button",
-          `px-2 py-1 text-xs font-mono font-medium rounded-[3px] border transition-colors flex items-center gap-1.5 ${
+          `min-h-[44px] sm:min-h-[36px] px-2 sm:px-2.5 text-sm font-mono font-medium rounded-[3px] border transition active:scale-95 flex flex-wrap items-center justify-center gap-x-1.5 ${
             wk
               ? "bg-emerald-50 border-emerald-300 text-emerald-900 hover:border-emerald-600"
               : "bg-bg border-line text-ink hover:border-ink"
@@ -1123,14 +1318,14 @@
         btn.append(
           el(
             "span",
-            `text-[10px] font-sans font-semibold uppercase ${wk ? "text-emerald-700" : "text-muted"}`,
+            `text-xs font-sans font-semibold ${wk ? "text-emerald-700" : "text-muted"}`,
             dowShort(d.dateObj),
           ),
           el("span", "", ddmm(d.dateObj)),
         );
         if (busyList.length) {
           btn.append(
-            el("span", "text-[10px] text-muted", `· ${busyList.length} bận`),
+            el("span", "text-xs font-sans text-muted", `${busyList.length} bận`),
           );
           btn.title =
             "Bận: " + busyList.map((r) => userInfo(r.uid).name).join(", ");
@@ -1140,6 +1335,7 @@
       }
 
       let lastFreeSig = "";
+      let bestKeys = []; // days currently suggested in "Ngày đẹp nhất"
       function renderSummary(byDate) {
         renderFreeDays(byDate);
         renderParticipants();
@@ -1157,8 +1353,11 @@
         const free = upcoming.filter((d) => countOf(d) === 0);
 
         const sig = JSON.stringify([
+          state.load,
           state.todayKey,
           state.freeFilter,
+          state.freeExpanded,
+          freePreview(),
           upcoming.map((d) =>
             (byDate.get(d.key) || []).map((r) => userInfo(r.uid).name),
           ),
@@ -1166,33 +1365,69 @@
         if (sig === lastFreeSig) return;
         lastFreeSig = sig;
 
-        freeCountBadge.textContent = `${free.length} ngày`;
         freeDaysList.replaceChildren();
+        bestKeys = [];
+        const note = (text) =>
+          freeDaysList.appendChild(
+            el("p", "col-span-full basis-full text-sm text-muted", text),
+          );
 
-        if (free.length) {
-          free.forEach((d) => freeDaysList.appendChild(dayChip(d, [])));
-        } else if (!upcoming.length) {
-          freeDaysList.appendChild(
-            el(
-              "p",
-              "basis-full text-xs text-muted",
-              "Không còn ngày nào sắp tới theo bộ lọc này.",
-            ),
-          );
-        } else {
-          const min = Math.min(...upcoming.map(countOf));
-          freeDaysList.appendChild(
-            el(
-              "p",
-              "basis-full text-xs text-muted mb-0.5",
-              `Không còn ngày trống hoàn toàn. Ngày ít người bận nhất (${min} người):`,
-            ),
-          );
-          upcoming
-            .filter((d) => countOf(d) === min)
-            .forEach((d) =>
-              freeDaysList.appendChild(dayChip(d, byDate.get(d.key) || [])),
+        if (state.load === "wait") {
+          freeCountBadge.textContent = "Đang tải...";
+          for (let i = 0; i < freePreview(); i++)
+            freeDaysList.appendChild(
+              el("div", "skeleton h-11 sm:h-9 sm:w-24 rounded-[3px]"),
             );
+          return;
+        }
+        if (state.load === "error") {
+          freeCountBadge.textContent = "";
+          note("Chưa tải được lịch của nhóm. Kiểm tra mạng rồi tải lại trang.");
+          return;
+        }
+        if (!upcoming.length) {
+          freeCountBadge.textContent = "";
+          note("Không còn ngày nào sắp tới theo bộ lọc này.");
+          return;
+        }
+
+        const min = Math.min(...upcoming.map(countOf));
+        const best = free.length
+          ? free
+          : upcoming.filter((d) => countOf(d) === min);
+        bestKeys = best.map((d) => d.key);
+        freeCountBadge.textContent = free.length
+          ? `${free.length} ngày không ai bận`
+          : `Không còn ngày trống. Ít nhất là ${min} người bận`;
+
+        // Collapsed: weekends first, still listed in date order
+        const collapsed = new Set(
+          [
+            ...best.filter((d) => isWeekend(d.dateObj)),
+            ...best.filter((d) => !isWeekend(d.dateObj)),
+          ].slice(0, freePreview()),
+        );
+        const extra = best.length - collapsed.size;
+        best
+          .filter((d) => state.freeExpanded || collapsed.has(d))
+          .forEach((d) =>
+            freeDaysList.appendChild(dayChip(d, byDate.get(d.key) || [])),
+          );
+        if (extra > 0) {
+          const more = el(
+            "button",
+            "col-span-full min-h-[44px] sm:min-h-[36px] px-3 text-sm font-medium text-ink underline underline-offset-4 decoration-zinc-300 hover:decoration-ink transition-colors",
+            state.freeExpanded ? "Thu gọn" : `Xem thêm ${extra} ngày`,
+          );
+          more.type = "button";
+          more.id = "moreFreeBtn";
+          more.setAttribute("aria-expanded", String(state.freeExpanded));
+          more.addEventListener("click", () => {
+            state.freeExpanded = !state.freeExpanded;
+            renderFreeDays(buildByDateMap());
+            $("moreFreeBtn").focus();
+          });
+          freeDaysList.appendChild(more);
         }
       }
 
@@ -1208,31 +1443,46 @@
           .filter((p) => p.done || p.count > 0)
           .sort((a, b) => a.name.localeCompare(b.name, "vi"));
 
-        participantCount.textContent = `${people.length} người`;
+        joinCheckbox.checked = !!state.profile.done;
+        joinCheckbox.disabled = !state.uid;
         participantsList.replaceChildren();
-        if (!people.length) {
-          participantsList.appendChild(el("p", "text-xs text-muted", "Chưa có ai tham gia."));
-        } else {
-          people.forEach((p) => {
-            const badge = el("div", "inline-flex items-center gap-1.5 px-2 py-1 bg-bg border border-line rounded-[3px] text-xs");
-            const sw = el("span", "w-2.5 h-2.5 rounded-[2px] shrink-0 ring-1 ring-black/10");
-            sw.style.backgroundColor = p.color;
-            badge.append(sw, el("span", "font-medium text-ink", p.name + (p.uid === state.uid ? " (bạn)" : "")));
-            badge.append(
-              p.count > 0
-                ? el("span", "font-mono text-muted", `${p.count} ngày bận`)
-                : el("span", "text-[10px] px-1.5 py-0.5 rounded-[2px] bg-emerald-50 text-emerald-700 border border-emerald-200", "rảnh hết"),
-            );
-            participantsList.appendChild(badge);
-          });
+        if (state.load !== "ok") {
+          participantCount.textContent = "";
+          doneSummary.textContent =
+            state.load === "wait" ? "Đang tải..." : "Chưa tải được danh sách.";
+          return;
         }
+
+        participantCount.textContent = `${people.length} người`;
+        people.forEach((p) => {
+          const row = el("li", "py-2.5 flex items-center gap-2.5 text-sm");
+          const sw = el(
+            "span",
+            "w-3.5 h-3.5 rounded-[3px] shrink-0 ring-1 ring-black/10",
+          );
+          sw.style.backgroundColor = p.color;
+          row.append(
+            sw,
+            el(
+              "span",
+              "min-w-0 flex-1 truncate font-medium text-ink",
+              p.name + (p.uid === state.uid ? " (bạn)" : ""),
+            ),
+            p.count > 0
+              ? el("span", "shrink-0 text-xs text-muted", `${p.count} ngày bận`)
+              : el(
+                  "span",
+                  "shrink-0 text-xs font-medium text-emerald-700",
+                  "Rảnh hết",
+                ),
+          );
+          participantsList.appendChild(row);
+        });
 
         const freeAll = people.filter((p) => p.count === 0).length;
         doneSummary.textContent = people.length
           ? `${people.length} người đã điền · ${freeAll} người rảnh hết`
-          : 'Mỗi người nhập tên, rồi tích "Tôi tham gia" hoặc đánh dấu ngày bận.';
-        joinCheckbox.checked = !!state.profile.done;
-        joinCheckbox.disabled = !state.uid;
+          : "Chưa có ai điền. Bạn mở hàng nhé!";
       }
 
       // =========================================================================
@@ -1262,7 +1512,14 @@
         return cells;
       }
 
-      function createMonthSection(title, subtitle, cells, byDate) {
+      const initials = (name) => {
+        const chars = [...String(name).trim()].slice(0, 2);
+        return chars.length
+          ? chars[0].toUpperCase() + (chars[1] || "").toLowerCase()
+          : "?";
+      };
+
+      function createMonthSection(title, subtitle, cells, byDate, changed) {
         const card = el(
           "div",
           "bg-surface border border-line rounded-[4px] overflow-hidden",
@@ -1273,7 +1530,7 @@
         );
         header.append(
           el("h3", "text-sm font-semibold text-ink tracking-tight", title),
-          el("span", "text-[11px] font-mono text-muted", subtitle),
+          el("span", "text-xs font-mono text-muted", subtitle),
         );
         card.appendChild(header);
 
@@ -1285,7 +1542,7 @@
           dowRow.appendChild(
             el(
               "div",
-              `py-2 text-center text-[11px] font-semibold uppercase tracking-wider border-r last:border-r-0 border-line ${idx >= 4 ? "text-ink bg-zinc-50" : "text-muted"}`,
+              `py-2 text-center text-xs font-semibold border-r last:border-r-0 border-line ${idx >= 4 ? "text-ink bg-zinc-50" : "text-muted"}`,
               name,
             ),
           );
@@ -1298,7 +1555,7 @@
             grid.appendChild(
               el(
                 "div",
-                "min-h-[60px] sm:min-h-[108px] bg-zinc-50/70 border-b border-r border-line",
+                "cal-cell bg-zinc-50/70 border-b border-r border-line",
               ),
             );
             return;
@@ -1306,7 +1563,7 @@
           if (item.type === "disabled") {
             const c = el(
               "div",
-              "min-h-[60px] sm:min-h-[108px] p-1 sm:p-2 bg-zinc-100/70 border-b border-r border-line text-zinc-400 select-none flex flex-col justify-between",
+              "cal-cell p-1 sm:p-2 bg-zinc-100/70 border-b border-r border-line text-zinc-400 select-none flex flex-col justify-between",
             );
             c.append(
               el(
@@ -1314,7 +1571,7 @@
                 "text-xs sm:text-sm font-mono font-medium opacity-60",
                 item.day,
               ),
-              el("span", "hidden sm:inline text-[10px] text-zinc-400/70", "Ngoài lịch"),
+              el("span", "hidden xl:inline text-xs", "Ngoài lịch"),
             );
             grid.appendChild(c);
             return;
@@ -1329,20 +1586,23 @@
 
           const cell = el(
             "button",
-            `day-cell relative text-left min-w-0 min-h-[60px] sm:min-h-[108px] p-1 sm:p-2 border-b border-r border-line cursor-pointer flex flex-col gap-1 sm:gap-1.5 ${
+            `day-cell relative text-left min-w-0 cal-cell p-1 sm:p-2 border-b border-r border-line cursor-pointer flex flex-col gap-1 sm:gap-1.5 ${
               past ? "bg-zinc-50 opacity-50" : wk ? "bg-zinc-50/50" : "bg-white"
             }`,
           );
           cell.type = "button";
+          cell.dataset.key = key;
+          if (changed.has(key)) cell.classList.add("day-changed");
+          if (flashing.has(key)) cell.classList.add("day-flash");
           cell.setAttribute(
             "aria-label",
-            `${FULL_DAYS_VN[dateObj.getDay()]} ${ddmm(dateObj)}: ${past ? "đã qua, " : ""}${free ? "trống" : list.length + " người bận"}`,
+            `${FULL_DAYS_VN[dateObj.getDay()]} ${ddmm(dateObj)}: ${past ? "đã qua, " : ""}${free ? "không ai bận" : `${list.length} người bận: ${list.map((r) => userInfo(r.uid).name).join(", ")}`}`,
           );
           cell.addEventListener("click", () => openDayModal(key));
 
           const top = el(
             "div",
-            "flex items-center justify-between gap-1 w-full",
+            "flex items-center justify-between gap-1 w-full h-5 shrink-0",
           );
           top.appendChild(
             el(
@@ -1355,35 +1615,50 @@
           );
           if (past) {
             top.appendChild(
-              el("span", "text-[10px] text-muted hidden sm:inline", "Đã qua"),
+              el("span", "text-xs text-muted hidden xl:inline", "Đã qua"),
             );
           } else if (free) {
             const tag = el(
               "span",
-              "inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700",
+              "free-tag inline-flex items-center gap-1 text-xs font-medium text-emerald-700",
             );
             tag.append(
-              el("span", "w-1.5 h-1.5 rounded-[1px] bg-free"),
-              el("span", "hidden sm:inline", "Trống"),
+              el("span", "w-2 h-2 rounded-full bg-free"),
+              el("span", "hidden xl:inline", "Trống"),
             );
             top.appendChild(tag);
           } else {
-            const cnt = el("span", "text-[10px] font-mono font-medium text-muted");
+            const cnt = el("span", "text-xs font-medium text-muted whitespace-nowrap");
             cnt.append(el("span", "sm:hidden", String(list.length)), el("span", "hidden sm:inline", `${list.length} bận`));
             top.appendChild(cnt);
           }
           cell.appendChild(top);
 
           if (list.length) {
-            // Phones: coloured dots. Larger screens: name tags.
-            const dots = el("div", "flex sm:hidden flex-wrap items-center gap-0.5 w-full");
-            list.slice(0, 6).forEach((rec) => {
-              const dot = el("span", "w-2 h-2 rounded-full ring-1 ring-black/10");
-              dot.style.backgroundColor = userInfo(rec.uid).color;
-              dots.appendChild(dot);
+            // Phones: two-letter tags. Larger screens: name tags.
+            const mini = el(
+              "div",
+              "grid sm:hidden grid-cols-2 gap-0.5 w-full",
+            );
+            const shown = list.length > 4 ? 3 : 4;
+            const miniCls =
+              "h-4 rounded-[2px] text-[10px] font-semibold leading-4 text-center overflow-hidden";
+            list.slice(0, shown).forEach((rec) => {
+              const u = userInfo(rec.uid);
+              const tag = el("span", miniCls, initials(u.name));
+              tag.style.backgroundColor = u.color;
+              tag.style.color = textColorFor(u.color);
+              mini.appendChild(tag);
             });
-            if (list.length > 6) dots.appendChild(el("span", "text-[9px] leading-none text-muted", `+${list.length - 6}`));
-            cell.appendChild(dots);
+            if (list.length > shown)
+              mini.appendChild(
+                el(
+                  "span",
+                  miniCls + " bg-zinc-100 text-muted",
+                  `+${list.length - shown}`,
+                ),
+              );
+            cell.appendChild(mini);
 
             const wrap = el(
               "div",
@@ -1394,7 +1669,7 @@
               const u = userInfo(rec.uid);
               const tag = el(
                 "div",
-                "flex items-center justify-between gap-1 px-1.5 py-0.5 rounded-[2px] text-[11px] font-medium min-w-0",
+                "flex items-center justify-between gap-1 px-1.5 py-0.5 rounded-[2px] text-xs font-medium min-w-0",
               );
               tag.style.backgroundColor = u.color;
               tag.style.color = textColorFor(u.color);
@@ -1412,7 +1687,7 @@
               wrap.appendChild(
                 el(
                   "div",
-                  "text-[10px] font-mono text-muted pl-0.5",
+                  "text-xs text-muted pl-0.5",
                   `+${list.length - maxVisible} nữa`,
                 ),
               );
@@ -1425,32 +1700,112 @@
       }
 
       let lastCalSig = "";
+      let lastDaySigs = null; // per-day content of the previous loaded render
       function renderCalendars(byDate) {
+        const daySigs = new Map(
+          ACTIVE_DATES.map((d) => [
+            d.key,
+            JSON.stringify(
+              (byDate.get(d.key) || []).map((r) => {
+                const u = userInfo(r.uid);
+                return [r.uid, u.name, u.color, r.reason || ""];
+              }),
+            ),
+          ]),
+        );
         const sig = JSON.stringify([
+          state.load,
           state.todayKey,
-          ACTIVE_DATES.map((d) =>
-            (byDate.get(d.key) || []).map((r) => {
-              const u = userInfo(r.uid);
-              return [u.name, u.color, r.reason || ""];
-            }),
-          ),
+          [...daySigs.values()],
         ]);
         if (sig === lastCalSig) return;
         lastCalSig = sig;
+
+        const changed = new Set(
+          lastDaySigs
+            ? [...daySigs.keys()].filter(
+                (k) => daySigs.get(k) !== lastDaySigs.get(k),
+              )
+            : [],
+        );
+        const loaded = state.load === "ok";
+        lastDaySigs = loaded ? daySigs : null;
+        calendarContainer.classList.toggle("is-loading", !loaded);
+        calendarContainer.setAttribute("aria-busy", String(state.load === "wait"));
+
+        // Rebuilding the cells would drop keyboard focus
+        const focusedKey = calendarContainer.contains(document.activeElement)
+          ? document.activeElement.dataset.key
+          : null;
         calendarContainer.replaceChildren(
           createMonthSection(
             "Tháng 12 / 2026",
             "26/12 – 31/12",
             buildMonthCells(2026, 11, 26, 31, true),
             byDate,
+            changed,
           ),
           createMonthSection(
             "Tháng 01 / 2027",
             "01/01 – 31/01",
             buildMonthCells(2027, 0, 1, 31, false),
             byDate,
+            changed,
           ),
         );
+        if (focusedKey) focusDay(focusedKey);
+      }
+
+      // Flash the suggested days (respecting the T6–CN filter) on the calendar
+      let flashing = new Set();
+      let flashTimer = null;
+      function stopFlash() {
+        clearTimeout(flashTimer);
+        flashing = new Set();
+        calendarContainer
+          .querySelectorAll(".day-flash")
+          .forEach((c) => c.classList.remove("day-flash"));
+      }
+      function flashBestDays() {
+        stopFlash();
+        if (!bestKeys.length) {
+          showToast("Chưa có ngày nào để gợi ý.");
+          return;
+        }
+        const cells = bestKeys
+          .map((k) => calendarContainer.querySelector(`[data-key="${k}"]`))
+          .filter(Boolean);
+        const inView = (c) => {
+          const b = c.getBoundingClientRect();
+          return b.top >= 0 && b.bottom <= window.innerHeight;
+        };
+        const mustScroll = !cells.every(inView);
+        if (mustScroll) {
+          const calm = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches;
+          cells[0].scrollIntoView({
+            block: "center",
+            behavior: calm ? "auto" : "smooth",
+          });
+        }
+        // Let the scroll settle so no flash is missed
+        flashTimer = setTimeout(
+          () => {
+            flashing = new Set(bestKeys);
+            flashing.forEach((k) => {
+              const c = calendarContainer.querySelector(`[data-key="${k}"]`);
+              if (c) c.classList.add("day-flash");
+            });
+            flashTimer = setTimeout(stopFlash, 2800);
+          },
+          mustScroll ? 450 : 0,
+        );
+      }
+
+      function focusDay(key) {
+        const cell = calendarContainer.querySelector(`[data-key="${key}"]`);
+        if (cell) cell.focus({ preventScroll: true });
       }
 
       function renderAll() {
@@ -1523,7 +1878,7 @@
                 ? el("p", "text-xs text-muted mt-1 break-words", rec.reason)
                 : el(
                     "p",
-                    "text-xs text-zinc-400 italic mt-0.5",
+                    "text-xs text-muted mt-0.5",
                     "Không ghi lý do",
                   ),
             );
@@ -1532,13 +1887,13 @@
             if (mine && !isPast(key)) {
               const del = el(
                 "button",
-                "p-1 text-muted hover:text-red-600 hover:bg-red-50 rounded-[2px] transition-colors shrink-0",
+                "w-11 h-11 -m-2 flex items-center justify-center text-muted hover:text-red-600 hover:bg-red-50 rounded-[3px] transition-colors shrink-0",
               );
               del.type = "button";
               del.title = "Xóa mục này";
               del.setAttribute("aria-label", "Xóa lịch bận của bạn");
               del.innerHTML =
-                '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>';
+                '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>';
               del.addEventListener("click", () => removeBusy(key));
               item.appendChild(del);
             }
@@ -1561,23 +1916,70 @@
         if (resetInput) reasonInput.value = mineRec ? mineRec.reason || "" : "";
       }
 
+      // Shared by the day dialog and the guide. `inert` keeps Tab inside the dialog.
+      const sheetTimers = new Map();
+      function openSheet(backdrop, focusEl) {
+        clearTimeout(sheetTimers.get(backdrop));
+        lastFocus = document.activeElement;
+        backdrop.classList.remove("hidden", "closing");
+        backdrop.classList.add("flex");
+        pageRegions.forEach((r) => (r.inert = true));
+        document.body.style.overflow = "hidden";
+        focusEl.focus({ preventScroll: true });
+      }
+      function closeSheet(backdrop) {
+        backdrop.classList.add("closing");
+        pageRegions.forEach((r) => (r.inert = false));
+        document.body.style.overflow = "";
+        sheetTimers.set(
+          backdrop,
+          setTimeout(() => {
+            backdrop.classList.add("hidden");
+            backdrop.classList.remove("flex", "closing");
+          }, 150),
+        );
+      }
+
       function openDayModal(key) {
         state.selectedDate = key;
-        lastFocus = document.activeElement;
         renderModal(key, true);
-        dayModalBackdrop.classList.remove("hidden");
-        dayModalBackdrop.classList.add("flex");
-        setTimeout(
-          () => (reasonInput.disabled ? closeModalBtn : reasonInput).focus(),
-          0,
+        // On touch screens, don't pop the keyboard over the sheet
+        const touch = window.matchMedia("(pointer: coarse)").matches;
+        openSheet(
+          dayModalBackdrop,
+          touch || reasonInput.disabled ? closeModalBtn : reasonInput,
         );
       }
 
       function closeDayModal() {
-        dayModalBackdrop.classList.add("hidden");
-        dayModalBackdrop.classList.remove("flex");
+        const key = state.selectedDate;
         state.selectedDate = null;
-        if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+        closeSheet(dayModalBackdrop);
+        if (lastFocus && document.contains(lastFocus))
+          lastFocus.focus({ preventScroll: true });
+        else focusDay(key); // the cell was rebuilt while the dialog was open
+      }
+
+      let guideOpen = false;
+      function openGuide() {
+        guideOpen = true;
+        openSheet(guideBackdrop, guideStartBtn);
+      }
+      function closeGuide() {
+        guideOpen = false;
+        closeSheet(guideBackdrop);
+        try {
+          localStorage.setItem(LS_GUIDE, "1");
+        } catch (e) {}
+        if (!state.profile.name.trim()) userNameInput.focus();
+        else helpBtn.focus({ preventScroll: true });
+      }
+      function showGuideOnFirstVisit() {
+        let seen = false;
+        try {
+          seen = !!localStorage.getItem(LS_GUIDE);
+        } catch (e) {}
+        if (!seen && !state.profile.name.trim()) openGuide();
       }
 
       // =========================================================================
@@ -1586,8 +1988,6 @@
       userNameInput.addEventListener("input", () => {
         state.profile.name = userNameInput.value.slice(0, 24);
         saveLocalProfile();
-        popoverColorBar.textContent =
-          state.profile.name.trim() || "Tên của bạn";
         scheduleProfileSave();
         if (
           state.selectedDate &&
@@ -1607,51 +2007,45 @@
         onColorChanged(e.target.value),
       );
 
-      rgbToggleBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const open = rgbPopover.classList.toggle("hidden") === false;
-        rgbToggleBtn.setAttribute("aria-expanded", String(open));
+      colorToggleBtn.addEventListener("click", () => {
+        const open = colorPopover.classList.toggle("hidden") === false;
+        colorToggleBtn.setAttribute("aria-expanded", String(open));
       });
-      const closePopover = () => {
-        rgbPopover.classList.add("hidden");
-        rgbToggleBtn.setAttribute("aria-expanded", "false");
-      };
-      closeRgbPopoverBtn.addEventListener("click", closePopover);
+      function closePopover() {
+        colorPopover.classList.add("hidden");
+        colorToggleBtn.setAttribute("aria-expanded", "false");
+      }
       document.addEventListener("click", (e) => {
-        if (!rgbPickerWrapper.contains(e.target)) closePopover();
+        if (!colorPicker.contains(e.target)) closePopover();
       });
 
-      const hexFromSliders = () =>
-        rgbToHex(sliders[0].value, sliders[1].value, sliders[2].value);
-      sliders.forEach((s, i) =>
-        s.addEventListener("input", () => {
-          nums[i].value = s.value;
-          onColorChanged(hexFromSliders());
-        }),
-      );
-      nums.forEach((n, i) => {
-        n.addEventListener("input", () => {
-          if (n.value === "") return; // let the user clear the box and type a new value
-          const v = Number(n.value);
-          if (Number.isFinite(v) && v >= 0 && v <= 255) {
-            sliders[i].value = Math.round(v);
-            onColorChanged(hexFromSliders());
-          }
-        });
-        n.addEventListener("change", () => syncColorUI(state.profile.color)); // normalize on leave
+      flashBtn.addEventListener("click", flashBestDays);
+      helpBtn.addEventListener("click", openGuide);
+      guideStartBtn.addEventListener("click", closeGuide);
+      guideBackdrop.addEventListener("click", (e) => {
+        if (e.target === guideBackdrop) closeGuide();
+      });
+      goToNameBtn.addEventListener("click", () => {
+        closeDayModal();
+        userNameInput.focus();
       });
 
       freeFilterBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
           state.freeFilter = btn.dataset.filter;
+          state.freeExpanded = false;
           freeFilterBtns.forEach((b) => {
             const on = b.dataset.filter === state.freeFilter;
             b.setAttribute("aria-pressed", String(on));
-            b.className = `free-filter-btn px-2.5 py-1 text-xs font-medium rounded-[2px] transition-colors ${on ? "bg-ink text-white" : "text-muted hover:text-ink"}`;
+            b.className = `free-filter-btn min-h-[40px] sm:min-h-[32px] px-3 text-xs font-medium rounded-[2px] transition-colors ${on ? "bg-ink text-white" : "text-muted hover:text-ink"}`;
           });
           renderSummary(buildByDateMap());
         });
       });
+
+      wideScreen.addEventListener("change", () =>
+        renderFreeDays(buildByDateMap()),
+      );
 
       joinCheckbox.addEventListener("change", async () => {
         const want = joinCheckbox.checked;
@@ -1687,7 +2081,8 @@
       });
       document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
-        if (!dayModalBackdrop.classList.contains("hidden")) closeDayModal();
+        if (state.selectedDate) closeDayModal();
+        else if (guideOpen) closeGuide();
         else closePopover();
       });
 
@@ -1716,6 +2111,7 @@
       // =========================================================================
       function startDemo() {
         store.mode = "demo";
+        state.load = "ok";
         state.uid = getDemoUid();
         loadDemo();
         applyDemo();
@@ -1728,9 +2124,23 @@
       function subscribeRealtime() {
         if (subscribed) return;
         subscribed = true;
+        const ready = { users: false, busy: false };
+        // An empty answer from the offline cache is not "nobody is busy"
+        const markReady = (name, snap) => {
+          if (!snap.metadata.fromCache || !snap.empty) ready[name] = true;
+          if (ready.users && ready.busy) state.load = "ok";
+          const offline = snap.metadata.fromCache;
+          setSyncStatus(
+            offline ? "wait" : "live",
+            offline ? "Đang kết nối..." : "Đã đồng bộ",
+          );
+        };
+        const opts = { includeMetadataChanges: true };
         const onErr = (err) => {
           console.error("Lỗi đồng bộ Firestore:", err);
+          if (state.load === "wait") state.load = "error";
           setSyncStatus("error", "Mất kết nối");
+          renderAll();
           showToast(
             "Không đồng bộ được dữ liệu. " + friendlyError(err),
             "error",
@@ -1738,18 +2148,21 @@
         };
         onSnapshot(
           collection(store.db, "events", EVENT_ID, "users"),
+          opts,
           (snap) => {
             state.users = new Map(snap.docs.map((d) => [d.id, d.data()]));
-            adoptServerProfile();
-            setSyncStatus("live", "Realtime Sync");
+            markReady("users", snap);
+            if (ready.users) adoptServerProfile();
             renderAll();
           },
           onErr,
         );
         onSnapshot(
           collection(store.db, "events", EVENT_ID, "busy"),
+          opts,
           (snap) => {
             state.busy = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            markReady("busy", snap);
             renderAll();
           },
           onErr,
@@ -1761,8 +2174,10 @@
         userNameInput.value = state.profile.name;
         syncColorUI(state.profile.color);
         renderAll();
+        showGuideOnFirstVisit();
 
         const configured =
+          !forceDemo &&
           FIREBASE_CONFIG.apiKey &&
           FIREBASE_CONFIG.apiKey !== "PASTE_YOUR_API_KEY";
         if (!configured) {
@@ -1785,7 +2200,9 @@
           await signInAnonymously(auth);
         } catch (err) {
           console.error("Lỗi khởi tạo Firebase:", err);
+          state.load = "error";
           setSyncStatus("error", "Lỗi kết nối");
+          renderAll();
           showToast(friendlyError(err), "error");
         }
       }
